@@ -1,0 +1,40 @@
+/* The topbar bell and its panel, and the notifications page. */
+.notification-bell { position: relative; }
+.notification-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: var(--radius-control); border: 2px solid white; background: var(--blue); color: white; font-size: var(--text-xs); font-weight: 800; line-height: 1; }
+.notification-elsewhere { position: absolute; right: 7px; bottom: 7px; width: 7px; height: 7px; border-radius: var(--radius-round); border: 1px solid white; background: #e45d6a; }
+
+.notification-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; width: 380px; max-height: min(560px, calc(100vh - 100px)); display: flex; flex-direction: column; background: white; border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: 0 18px 45px rgba(var(--navy-rgb), .12); outline: none; }
+.notification-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.notification-panel-head h2 { margin: 0; font-size: var(--text-xl); }
+.notification-mark-all { border: 0; background: transparent; padding: 4px; color: var(--blue); font-size: var(--text-md); font-weight: 700; }
+.notification-mark-all:disabled { opacity: .5; cursor: progress; }
+.notification-panel-body { overflow-y: auto; flex: 1; }
+.notification-panel-foot { padding: 13px 16px; border-top: 1px solid var(--border); color: var(--blue); font-size: var(--text-md); font-weight: 700; text-align: center; }
+
+.notification-list { list-style: none; margin: 0; padding: 0; }
+.notification-list li + li { border-top: 1px solid var(--border); }
+.notification-row { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; border: 0; background: white; text-align: left; color: var(--text); }
+.notification-row:hover { background: var(--surface-muted); }
+.notification-row:focus-visible { outline-offset: -3px; }
+.notification-unread { background: var(--blue-wash); }
+.notification-unread:hover { background: var(--pale-blue); }
+.notification-icon { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--pale-blue); color: var(--blue); }
+.notification-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--text-base); line-height: 1.45; color: var(--slate); }
+.notification-text strong { color: var(--navy); font-size: var(--text-lg); }
+.notification-text small { color: var(--muted); font-size: var(--text-md); }
+.notification-unread-mark { width: 8px; height: 8px; margin-top: 6px; flex-shrink: 0; border-radius: var(--radius-round); background: var(--blue); }
+
+.notification-filters { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.notification-tabs { display: flex; gap: 7px; }
+.notification-tabs button { border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); padding: 11px 15px; font-size: var(--text-md); font-weight: 700; }
+.notification-tabs button[aria-pressed='true'] { color: var(--blue); border-bottom-color: var(--blue); }
+.notification-business { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; color: var(--muted); font-size: var(--text-md); font-weight: 700; min-width: 0; }
+.notification-business select { height: var(--control-height-sm); max-width: 220px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: white; color: var(--navy); font-size: var(--text-base); }
+.notification-page-list { background: white; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
+.notification-more { display: flex; justify-content: center; margin-top: 18px; }
+
+.notification-bell .visually-hidden, .notification-row .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .notification-panel { position: fixed; top: calc(var(--topbar-height) + 6px); left: 12px; right: 12px; width: auto; }
+}

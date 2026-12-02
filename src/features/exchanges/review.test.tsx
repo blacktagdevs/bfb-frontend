@@ -308,7 +308,7 @@ describe('reminders and deemed acceptance', () => {
     fireEvent.click(within(milestone(1)).getByRole('button', { name: 'Send a reminder' }))
 
     await waitFor(() => expect(api!.calls('post', `${M1}/remind`)).toHaveLength(1))
-    expect(await screen.findByText(`Reminder sent. Northside Studio sees it on this exchange. If Northside Studio doesn’t decide by ${formatDayTime(FUTURE)}, “Logo concepts” is treated as accepted.`)).toBeInTheDocument()
+    expect(await screen.findByText(`Reminder sent. Northside Studio has been notified. If Northside Studio doesn’t decide by ${formatDayTime(FUTURE)}, “Logo concepts” is treated as accepted.`)).toBeInTheDocument()
     await waitFor(() => expect(within(milestone(1)).queryByRole('button', { name: 'Send a reminder' })).not.toBeInTheDocument())
     expect(milestone(1)).toHaveTextContent(`If Northside Studio doesn’t accept it or ask for changes by ${formatDayTime(FUTURE)}, BFB treats it as accepted under the agreement’s terms`)
   })

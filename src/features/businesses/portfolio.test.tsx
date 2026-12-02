@@ -126,6 +126,8 @@ async function openProfile(options: ServerOptions = {}) {
     </StrictMode>,
   )
   await screen.findByRole('heading', { level: 2, name: /Portfolio/ })
+  // The heading shows while the items load; tests read them right away.
+  await waitFor(() => expect(screen.queryByText('Loading portfolio…')).toBeNull())
   return server
 }
 

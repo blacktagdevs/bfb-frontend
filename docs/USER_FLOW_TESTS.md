@@ -352,9 +352,26 @@ Use the dispute opened in 16.41 (with the response from 16.43) and the staff acc
 | 18.4 | Slow the network (browser throttling) | Loading states show, no layout jumps | [ ] |
 | 18.5 | Search the whole app for fit numbers | None. Fit is always Strong, Potential or Limited in words | [ ] |
 
+## 19. Notifications
+
+Use two businesses with an active exchange, and a user who also belongs to a second business.
+
+| # | Steps | Expected | Pass |
+|---|---|---|---|
+| 19.1 | As business A submit a milestone, then log in as an owner of business B | The bell shows 1; its panel lists "Delivery to review" naming A, the milestone and the review date, with a blue dot | [ ] |
+| 19.2 | Click it | The panel closes, the exchange opens and the count goes | [ ] |
+| 19.3 | As B accept the milestone; as A wait up to a minute, or leave the tab and come back | A's bell counts "Milestone accepted" without a reload | [ ] |
+| 19.4 | Send a proposal, counter it, sign an agreement, open a dispute, give notice to cancel | The other business gets one each, with a line that names your business; opening it goes to the right page | [ ] |
+| 19.5 | With unread ones in a second business, use the bell while the first is active | A red dot, no change to the count; the panel lists only the active business; "See all notifications" lists both with their names | [ ] |
+| 19.6 | Open one of the second business's from `/notifications` | The active business switches and the page opens | [ ] |
+| 19.7 | Press "Mark all as read" in the panel, then on `/notifications` | The panel clears the active business only; the page clears the chosen business, or all | [ ] |
+| 19.8 | Use All, Unread, the business menu and "Load more" (more than 20) | The list follows; Unread is empty with "You're all caught up" once all are read | [ ] |
+| 19.9 | Stop the API, open the panel and `/notifications` | An error with a retry; the count keeps its last value | [ ] |
+| 19.10 | Repeat 19.1, 19.2 and 19.8 by keyboard and at phone width (about 390 px) | Escape closes the panel and focus returns to the bell; no sideways scrolling | [ ] |
+
 ## Known gaps (not failures)
 
-- Messages, the landing page, the dashboard's "Recommended for you", activity and its other stats still use demo data until their phases. Exchanges are real, from delivery and review to completion, cancellation and disputes. Neither business is notified of a notice to cancel or a dispute until Phase 7; each sees it on the exchange.
+- Messages, the landing page, the dashboard's "Recommended for you", activity and its other stats still use demo data until their phases. Exchanges are real, from delivery and review to completion, cancellation and disputes. Notification emails are covered by the next point.
 - Emails are printed, not sent, until an email provider is chosen ([DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md) row 37).
 - Signing uses the development provider (a typed name inside BFB) locally. Staging and production have no signature provider yet, so the second confirmation there says signing isn't switched on ([DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md) row 135).
 - Design and product items waiting on sign-off are in [DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md). A flow that passes here can still change there.

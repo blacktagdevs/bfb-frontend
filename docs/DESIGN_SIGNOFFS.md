@@ -234,9 +234,9 @@ From the Phase 6 breakdown. They follow the draft Exchange Terms, so a lawyer's 
 | 156 | Revisions over the limit | Allowed and flagged, not refused: the terms say the delivering business does not have to do more, not that it may not | |
 | 157 | Completion | Both businesses confirm: one owner or administrator requests it once every milestone is accepted, the other business confirms | |
 | 158 | Disputes | BFB records them and keeps the evidence; staff close them with a resolution and note but do not change milestones or the exchange. An open dispute blocks completion and nothing else | |
-| 159 | Notifications | Every action is audited and appears in the exchange history now; email and in-app notifications wait for the Phase 7 outbox. This leaves part of a Phase 6 exit criterion ("audit record and notification") for Phase 7 | |
+| 159 | Notifications | Every action is audited and appears in the exchange history now; email and in-app notifications wait for the Phase 7 outbox. This left part of a Phase 6 exit criterion ("audit record and notification") for Phase 7. Resolved in API-7.3 and FE-7.1: each step notifies the other business in the bell (row 220 for who) | |
 | 165 | Workspace order | Milestones before "What each business provides": the page is where the work happens, and the services are the reference. The proposal page keeps services first | |
-| 166 | Next step wording | One line for your business, most urgent first: resubmit after a change request, review a delivery (with its review deadline), deliver your next milestone, wait for the other business's review, wait for their next delivery, or every milestone accepted. Until notifications (Phase 7) it says what the other business needs to do, never that they were told | |
+| 166 | Next step wording | One line for your business, most urgent first: resubmit after a change request, review a delivery (with its review deadline), deliver your next milestone, wait for the other business's review, wait for their next delivery, or every milestone accepted. Since FE-7.1, when it is the other business's turn to review a delivery or confirm completion it says they have been notified; waiting for their next delivery still says only what is due, because nothing notifies them of that | |
 | 167 | History display | 50 entries a page, newest first, with "Show earlier history". Times are in the viewer's time zone. Entry types the screen doesn't know yet read from their code ("Reminder sent") with any status change, so new API events never break the page | |
 | 168 | Services on exchange cards | Still not shown on the cards or the dashboard: the list API has no services (row 149), only `milestones_accepted`, which now fills the progress bars. The exchange page shows them | |
 | 175 | Where the delivery form opens | Inside the milestone, under its "Done when", not in a dialog: the criteria stay in view while writing the note, and uploads with progress fit better on a phone | |
@@ -245,7 +245,7 @@ From the Phase 6 breakdown. They follow the draft Exchange Terms, so a lawyer's 
 | 178 | Wording after changes are asked for | The button and form say "Submit revision" and name the revision against the limit, so the business knows it counts | |
 | 186 | What the accept dialog says about ownership | Resolved in FE-6.6: the exchange detail now carries `ip_terms` and `ip_terms_label` (API-6.6), so the dialog names the agreement's option and says what it means for this delivery (Exchange Terms 6.2, 6.3 or 6.4; row 215). Still needs legal review with rows 76 and 95 | |
 | 187 | How a change request names the criteria | One free-text reason (required, up to 5,000 characters) with "Done when" shown above it; no checklist, since acceptance criteria are a single text per milestone. Both businesses see it on the delivery | |
-| 188 | Sending a reminder | One click, no confirmation (it can be sent once per delivery and changes no status). The toast says the other business sees it on the exchange, never that it was told (row 159) | |
+| 188 | Sending a reminder | One click, no confirmation (it can be sent once per delivery and changes no status). Since FE-7.1 the toast says "Reminder sent. <other business> has been notified." | |
 | 189 | Deadlines on screen | Whether the review period has ended is checked against the viewer's clock and the page does not refresh by itself, so "Send a reminder" can appear only after a reload; the API decides. Dates with a time (review deadline, deemed acceptance) are in the viewer's time zone. Deciding after the deadline stays possible until deemed acceptance applies | |
 | 196 | Confirmation steps for completion | Marking complete, withdrawing and declining are one click (each can be undone by asking again); only confirming, which is final, asks first. Declining uses the API's withdraw and leaves the exchange active | |
 | 197 | Completion date on exchange cards and the dashboard | Resolved in FE-6.6: cards, the dashboard, Where it stands and Status use `completed_at` (API-6.6), no longer the exchange's last update | |
@@ -274,6 +274,23 @@ From the Phase 7 breakdown. Each is built as described unless changed here.
 | 227 | Notification history | Read notifications older than 90 days are deleted; delivery records are kept 180 days | |
 | 228 | Admin tools | The roadmap's Phase 7 admin tools (search, suspension, impersonation, notification delivery inspection) move to Phase 8 with the rest of the admin work | |
 | 229 | Installable app and push | Proposed, not started: an installable web app (PWA) with push notifications (API-7.8, FE-7.8). Needs Jamar's go-ahead and approval of two new dependencies (`vite-plugin-pwa`, `pywebpush`) | |
+
+## Notification center (FE-7.1)
+
+Built as described unless changed here. None of it is approved yet.
+
+| # | Decision | Default | Approved |
+|---|---|---|---|
+| 230 | Bell count and dot | A blue count for the active business (99+ above 99) on the bell's corner; a red dot at the bottom when other businesses you belong to have unread ones. Both can show at once. Staff without a business see no bell | |
+| 231 | Panel | 380 px wide under the bell, full width on phones; the active business's latest 20, newest first; "See all notifications" at the bottom. Escape or a click outside closes it | |
+| 232 | Rows | Category icon, bold title, one line, relative time. Unread rows have a pale blue background and a blue dot | |
+| 233 | Icons | Matches sparkles, proposals signed page, agreements scroll, exchanges handshake, messages speech bubble, reviews star; a bell for anything else | |
+| 234 | Wording | One title and line per type in `notificationCopy.ts`. Staff and automatic steps never say the other business did them. An unknown type reads "New activity" | |
+| 235 | Opening one | Marks it read and goes to its page; one about another business makes that business active first. One without a page is only marked read | |
+| 236 | Page | `/notifications`, reached from the panel (not in the sidebar): All and Unread tabs, a business menu when you have more than one (default: all of them), "Load more". "Mark all as read" covers the chosen business, or all of them | |
+| 237 | Times | "Just now", "5 min ago", "3 h ago", "2 days ago", then the date after a week | |
+| 238 | Count failures | Silent: the last known count stays and the next refresh is a minute away (or on returning to the tab) | |
+| 239 | Conversation and profile links | The API has no such links yet (messages and reviews are later packages), so nothing leads there until FE-7.3 and FE-7.6 add them | |
 
 ## Before staging
 

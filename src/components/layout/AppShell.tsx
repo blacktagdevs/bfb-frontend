@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
-  Bell,
   Bookmark,
   BriefcaseBusiness,
   Building2,
@@ -30,6 +29,8 @@ import { BusinessSwitcher } from '../../features/businesses/BusinessSwitcher'
 import { ProfileProgressCard } from '../../features/businesses/ProfileProgressCard'
 import { ProfileStatusBanner } from '../../features/businesses/ProfileStatusBanner'
 import { useLoadWaitingMatches, useWaitingMatches } from '../../features/matching/waitingMatches'
+import { NotificationBell } from '../../features/notifications/NotificationBell'
+import { useLoadUnread } from '../../features/notifications/unreadNotifications'
 import { useLoadWaitingProposals, useWaitingProposals } from '../../features/proposals/waitingProposals'
 import { isPlatformStaff, useSessionStore } from '../../stores/session'
 import { Toaster } from '../feedback'
@@ -47,6 +48,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { count: waitingMatches } = useWaitingMatches(activeBusinessId)
   useLoadWaitingProposals(activeBusinessId)
   const waitingProposals = useWaitingProposals(activeBusinessId)
+  const userId = useSessionStore((state) => state.user?.id ?? null)
+  useLoadUnread(hasBusiness ? userId : null)
   const navItems: Array<{ id: string; label: string; icon: typeof LayoutDashboard; count?: string; countLabel?: string; unread?: boolean; prefix?: string }> = [
     { id: paths.dashboard, label: 'Dashboard', icon: LayoutDashboard },
     { id: paths.marketplace, label: 'Marketplace', icon: Compass },
@@ -129,7 +132,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="app-topbar">
           <button className="icon-button menu-button" onClick={() => setMobileOpen(true)}><Menu size={21} /></button>
           <div className="topbar-search"><Search size={18} /><input aria-label="Search BFB" placeholder="Search BFB..." /><kbd>⌘ K</kbd></div>
-          <div className="topbar-actions"><button className="icon-button"><Bell size={19} /><span className="notification-dot" /></button><button className="button button-primary button-small" onClick={() => go(paths.listings)}><Plus size={16} /> New listing</button></div>
+          <div className="topbar-actions">{hasBusiness && <NotificationBell />}<button className="button button-primary button-small" onClick={() => go(paths.listings)}><Plus size={16} /> New listing</button></div>
         </header>
         <main className="app-content"><EmailVerificationBanner />{hasBusiness ? <ProfileStatusBanner openProfile={pathname === paths.profile ? undefined : () => go(paths.profile)} /> : null}{children}</main>
       </div>

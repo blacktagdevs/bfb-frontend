@@ -337,7 +337,7 @@ function RemindAction({ exchange, milestone, businessId, names, canAct, onDone, 
     try {
       const updated = await remindReviewer(businessId, exchange.id, milestone.id)
       const deemed = updated.deemed_acceptance_at ? ` If ${names.other} doesn’t decide by ${formatDayTime(updated.deemed_acceptance_at)}, “${milestone.title}” is treated as accepted.` : ''
-      onDone(`Reminder sent. ${names.other} sees it on this exchange.${deemed}`)
+      onDone(`Reminder sent. ${names.other} has been notified.${deemed}`)
     } catch (caught) {
       const apiError = toApiError(caught)
       if (!live.current) return
