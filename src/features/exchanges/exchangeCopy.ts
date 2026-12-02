@@ -204,8 +204,8 @@ function earliest(milestones: ExchangeMilestone[]): ExchangeMilestone | undefine
 }
 
 /**
- * What your business does next on the exchange, in one or two sentences. Until notifications
- * arrive (Phase 7) it says what the other business needs to do, never that they were told.
+ * What your business does next on the exchange, in one or two sentences. When it is the other
+ * business's turn to decide, it says they have been notified (FE-7.1).
  */
 export function nextStepText(exchange: Exchange, businessId: string, names: Names, { canReview, now = new Date() }: { canReview: boolean; now?: Date }): string {
   if (exchange.status === 'completed') return 'The exchange is complete. There is nothing more to do.'
@@ -242,7 +242,7 @@ export function nextStepText(exchange: Exchange, businessId: string, names: Name
   const inReview = earliest(mine.filter((milestone) => milestone.status === 'submitted'))
   if (inReview) {
     const by = inReview.review_due_at ? `, due by ${formatMatchDate(inReview.review_due_at)}` : ''
-    return `Nothing for you to do now. ${names.other} needs to review “${inReview.title}”${by}.`
+    return `Nothing for you to do now. ${names.other} has been notified to review “${inReview.title}”${by}.`
   }
 
   const theirNext = earliest(theirs.filter((milestone) => milestone.status === 'pending' || milestone.status === 'changes_requested'))
@@ -250,7 +250,7 @@ export function nextStepText(exchange: Exchange, businessId: string, names: Name
 
   const request = exchange.completion.request
   if (request?.status === 'pending') {
-    if (request.requested_by_business_id === businessId) return `Nothing for you to do now. ${names.other} needs to confirm completion.`
+    if (request.requested_by_business_id === businessId) return `Nothing for you to do now. ${names.other} has been notified to confirm completion.`
     const who = canReview ? '' : ` An owner or administrator of ${names.mine} does this.`
     return `Confirm completion: ${names.other} marked the exchange complete.${who}`
   }

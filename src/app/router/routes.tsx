@@ -28,6 +28,7 @@ import { ListingsPage } from '../../features/listings/ListingsPage'
 import { BusinessMatchPage } from '../../features/matching/BusinessMatchPage'
 import { Marketplace } from '../../features/matching/Marketplace'
 import { MatchInboxPage } from '../../features/matching/MatchInboxPage'
+import { NotificationsPage } from '../../features/notifications/NotificationsPage'
 import { MessagesPage } from '../../features/messages/MessagesPage'
 import { ProposalBuilderPage } from '../../features/proposals/ProposalBuilderPage'
 import { ProposalPage } from '../../features/proposals/ProposalPage'
@@ -173,6 +174,7 @@ export const routes: RouteObject[] = [
               { path: paths.exchanges, element: <ExchangesPage /> },
               { path: exchangePattern, element: <ExchangePage /> },
               { path: paths.messages, element: <MessagesPage /> },
+              { path: paths.notifications, element: <NotificationsPage /> },
               { path: paths.profile, element: <ProfileManagementPage /> },
               { path: paths.listings, element: <ListingsPage /> },
               { path: paths.team, element: <TeamPage /> },

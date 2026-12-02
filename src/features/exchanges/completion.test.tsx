@@ -110,7 +110,7 @@ describe('completion copy', () => {
   it('says the next step around completion', () => {
     const next = (exchange: Exchange) => nextStepText(exchange, 'business-1', names, { canReview: true })
     expect(next(allAccepted())).toBe('Every milestone is accepted. Mark the exchange complete; Northside Studio then confirms it.')
-    expect(next(allAccepted({ request: pendingRequest() }))).toBe('Nothing for you to do now. Northside Studio needs to confirm completion.')
+    expect(next(allAccepted({ request: pendingRequest() }))).toBe('Nothing for you to do now. Northside Studio has been notified to confirm completion.')
     expect(next(allAccepted({ request: byThem() }))).toBe('Confirm completion: Northside Studio marked the exchange complete.')
     expect(next(allAccepted({ blockers: ['dispute_open'] }))).toMatch(/can’t be completed yet: a dispute is open/)
     expect(next(completed())).toBe('The exchange is complete. There is nothing more to do.')

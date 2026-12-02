@@ -31,6 +31,8 @@ export const paths = {
   exchanges: '/exchanges',
   exchange: (id: string) => `/exchanges/${id}`,
   messages: '/messages',
+  /** Every notification, across the user's businesses. */
+  notifications: '/notifications',
   profile: '/profile',
   /** The profile's "Legal details for agreements" section, brought into view. */
   profileLegalDetails: '/profile?section=legal-details',

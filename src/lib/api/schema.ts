@@ -232,6 +232,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Notification Preferences
+         * @description The user's email switch for each notification category. All on by default.
+         */
+        get: operations["get_notification_preferences_api_v1_account_notification_preferences_get"];
+        /**
+         * Put Notification Preferences
+         * @description Replace every switch at once. In-app notifications and account emails
+         *     (verification, password reset, invitations) are not affected.
+         */
+        put: operations["put_notification_preferences_api_v1_account_notification_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Notifications
+         * @description Newest first. ``business_id`` keeps one business's; ``unread=true`` keeps the
+         *     unread ones. Pass ``next_cursor`` back as ``cursor`` with the same filters.
+         */
+        get: operations["list_notifications_api_v1_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Unread Count
+         * @description Unread notifications, in total and per business.
+         */
+        get: operations["get_unread_count_api_v1_notifications_unread_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark All Read
+         * @description Mark every notification read, or only one business's.
+         */
+        post: operations["mark_all_read_api_v1_notifications_read_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Read
+         * @description Mark one notification read. Idempotent: the first ``read_at`` is kept.
+         */
+        post: operations["mark_read_api_v1_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -2850,6 +2956,16 @@ export interface components {
             /** Country */
             country: string | null;
         };
+        /** AgreementData */
+        AgreementData: {
+            /**
+             * Agreement Id
+             * Format: uuid
+             */
+            agreement_id: string;
+            /** Other Business Name */
+            other_business_name: string;
+        };
         /** AgreementDocumentVersion */
         AgreementDocumentVersion: {
             /** Version */
@@ -2903,6 +3019,31 @@ export interface components {
             items: components["schemas"]["AgreementListItem"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** AgreementNotification */
+        AgreementNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "agreement.ready" | "agreement.signer_named" | "agreement.other_signed";
+            data: components["schemas"]["AgreementData"];
         };
         /**
          * AgreementPartyResponse
@@ -3348,6 +3489,16 @@ export interface components {
             location_country: string | null;
             service_area: components["schemas"]["ServiceArea"] | null;
         };
+        /** BusinessUnreadCount */
+        BusinessUnreadCount: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Unread */
+            unread: number;
+        };
         /**
          * CancellationNoticeBody
          * @description ``POST .../exchanges/{exchange_id}/cancellation``.
@@ -3355,6 +3506,46 @@ export interface components {
         CancellationNoticeBody: {
             /** Reason */
             reason: string;
+        };
+        /** CancellationNoticeData */
+        CancellationNoticeData: {
+            /**
+             * Exchange Id
+             * Format: uuid
+             */
+            exchange_id: string;
+            /** Other Business Name */
+            other_business_name: string;
+            /**
+             * Effective At
+             * Format: date-time
+             */
+            effective_at: string;
+        };
+        /** CancellationNoticeNotification */
+        CancellationNoticeNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "exchange.cancellation_noticed";
+            data: components["schemas"]["CancellationNoticeData"];
         };
         /**
          * CancellationNoticeResponse
@@ -3794,6 +3985,24 @@ export interface components {
             updated_at: string;
         };
         /**
+         * EmailPreferences
+         * @description One switch per ``NotificationCategory``.
+         */
+        EmailPreferences: {
+            /** Matches */
+            matches: boolean;
+            /** Proposals */
+            proposals: boolean;
+            /** Agreements */
+            agreements: boolean;
+            /** Exchanges */
+            exchanges: boolean;
+            /** Messages */
+            messages: boolean;
+            /** Reviews */
+            reviews: boolean;
+        };
+        /**
          * EntityType
          * @description The legal form of a business, named in the exchange agreement (API-4.4).
          * @enum {string}
@@ -3828,6 +4037,16 @@ export interface components {
             /** Completed At */
             completed_at: string | null;
             record: components["schemas"]["CompletionRecordSummary"] | null;
+        };
+        /** ExchangeData */
+        ExchangeData: {
+            /**
+             * Exchange Id
+             * Format: uuid
+             */
+            exchange_id: string;
+            /** Other Business Name */
+            other_business_name: string;
         };
         /**
          * ExchangeEventResponse
@@ -3977,6 +4196,31 @@ export interface components {
             reminder_sent_at: string | null;
             /** Deemed Acceptance At */
             deemed_acceptance_at: string | null;
+        };
+        /** ExchangeNotification */
+        ExchangeNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "exchange.activated" | "exchange.completion_requested" | "exchange.completed" | "exchange.cancellation_withdrawn" | "exchange.cancelled" | "dispute.opened" | "dispute.responded" | "dispute.withdrawn" | "dispute.closed";
+            data: components["schemas"]["ExchangeData"];
         };
         /**
          * ExchangeResponse
@@ -4505,6 +4749,16 @@ export interface components {
             /** Evaluated On */
             evaluated_on: string | null;
         };
+        /** MatchData */
+        MatchData: {
+            /**
+             * Match Id
+             * Format: uuid
+             */
+            match_id: string;
+            /** Other Business Name */
+            other_business_name: string;
+        };
         /**
          * MatchDirection
          * @description Which business offers in a component: ``a_to_b`` means business A's offer meets
@@ -4526,6 +4780,31 @@ export interface components {
             items: components["schemas"]["MatchSummaryResponse"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** MatchNotification */
+        MatchNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "match.created" | "match.other_accepted" | "match.accepted";
+            data: components["schemas"]["MatchData"];
         };
         /** MatchPairRequest */
         MatchPairRequest: {
@@ -4618,16 +4897,152 @@ export interface components {
             business_name: string;
             role: components["schemas"]["BusinessRole"];
         };
+        /** MilestoneData */
+        MilestoneData: {
+            /**
+             * Exchange Id
+             * Format: uuid
+             */
+            exchange_id: string;
+            /** Other Business Name */
+            other_business_name: string;
+            /**
+             * Milestone Id
+             * Format: uuid
+             */
+            milestone_id: string;
+            /** Milestone Title */
+            milestone_title: string;
+        };
         /**
          * MilestoneDecisionType
          * @enum {string}
          */
         MilestoneDecisionType: "accepted" | "changes_requested" | "deemed_accepted";
+        /** MilestoneNotification */
+        MilestoneNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "milestone.changes_requested" | "milestone.accepted" | "milestone.deemed_accepted";
+            data: components["schemas"]["MilestoneData"];
+        };
+        /** MilestoneReminderData */
+        MilestoneReminderData: {
+            /**
+             * Exchange Id
+             * Format: uuid
+             */
+            exchange_id: string;
+            /** Other Business Name */
+            other_business_name: string;
+            /**
+             * Milestone Id
+             * Format: uuid
+             */
+            milestone_id: string;
+            /** Milestone Title */
+            milestone_title: string;
+            /**
+             * Deemed Acceptance At
+             * Format: date-time
+             */
+            deemed_acceptance_at: string;
+        };
+        /** MilestoneReminderNotification */
+        MilestoneReminderNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "milestone.reminder_sent";
+            data: components["schemas"]["MilestoneReminderData"];
+        };
         /**
          * MilestoneStatus
          * @enum {string}
          */
         MilestoneStatus: "pending" | "submitted" | "changes_requested" | "accepted";
+        /** MilestoneSubmittedData */
+        MilestoneSubmittedData: {
+            /**
+             * Exchange Id
+             * Format: uuid
+             */
+            exchange_id: string;
+            /** Other Business Name */
+            other_business_name: string;
+            /**
+             * Milestone Id
+             * Format: uuid
+             */
+            milestone_id: string;
+            /** Milestone Title */
+            milestone_title: string;
+            /**
+             * Review Due At
+             * Format: date-time
+             */
+            review_due_at: string;
+        };
+        /** MilestoneSubmittedNotification */
+        MilestoneSubmittedNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "milestone.submitted";
+            data: components["schemas"]["MilestoneSubmittedData"];
+        };
         /** MilestoneTerms */
         MilestoneTerms: {
             /** Key */
@@ -4823,6 +5238,44 @@ export interface components {
             links?: components["schemas"]["SubmissionLinkBody"][];
             /** Attachment Upload Ids */
             attachment_upload_ids?: string[];
+        };
+        /**
+         * NotificationCategory
+         * @description What a user can turn email off for.
+         * @enum {string}
+         */
+        NotificationCategory: "matches" | "proposals" | "agreements" | "exchanges" | "messages" | "reviews";
+        /**
+         * NotificationLink
+         * @description The page the notification opens.
+         */
+        NotificationLink: {
+            kind: components["schemas"]["NotificationLinkKind"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /**
+         * NotificationLinkKind
+         * @description The kind of page a notification opens. The frontend maps it to a route.
+         * @enum {string}
+         */
+        NotificationLinkKind: "match" | "proposal" | "agreement" | "exchange";
+        /** NotificationListResponse */
+        NotificationListResponse: {
+            /** Items */
+            items: (components["schemas"]["SystemTestNotification"] | components["schemas"]["MatchNotification"] | components["schemas"]["ProposalNotification"] | components["schemas"]["AgreementNotification"] | components["schemas"]["ExchangeNotification"] | components["schemas"]["CancellationNoticeNotification"] | components["schemas"]["MilestoneNotification"] | components["schemas"]["MilestoneSubmittedNotification"] | components["schemas"]["MilestoneReminderNotification"])[];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /**
+         * NotificationPreferences
+         * @description Every switch is required when saving.
+         */
+        NotificationPreferences: {
+            email: components["schemas"]["EmailPreferences"];
         };
         /** OfferCreateRequest */
         OfferCreateRequest: {
@@ -5140,6 +5593,18 @@ export interface components {
          * @enum {string}
          */
         ProfileStatus: "draft" | "in_review" | "changes_requested" | "approved" | "suspended";
+        /** ProposalData */
+        ProposalData: {
+            /**
+             * Proposal Id
+             * Format: uuid
+             */
+            proposal_id: string;
+            /** Other Business Name */
+            other_business_name: string;
+            /** Version Number */
+            version_number: number;
+        };
         /**
          * ProposalDeclineReason
          * @description Fixed reason codes for declining a proposal (used from API-4.3). Seen by staff
@@ -5153,6 +5618,31 @@ export interface components {
             items: components["schemas"]["ProposalSummaryResponse"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** ProposalNotification */
+        ProposalNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "proposal.received" | "proposal.countered" | "proposal.accepted" | "proposal.declined" | "proposal.withdrawn" | "proposal.expired";
+            data: components["schemas"]["ProposalData"];
         };
         /** ProposalParticipant */
         ProposalParticipant: {
@@ -5780,6 +6270,41 @@ export interface components {
             reminder?: components["schemas"]["ReminderResponse"] | null;
         };
         /**
+         * SystemTestData
+         * @description Internal, see ``NotificationType.SYSTEM_TEST``. Takes any extra fields.
+         */
+        SystemTestData: {
+            /** Exchange Id */
+            exchange_id?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** SystemTestNotification */
+        SystemTestNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "system.test";
+            data: components["schemas"]["SystemTestData"];
+        };
+        /**
          * TeamMemberResponse
          * @description One person in a business, as listed on the team page.
          */
@@ -5838,6 +6363,16 @@ export interface components {
             /** Expires In */
             expires_in: number;
             user: components["schemas"]["UserResponse"];
+        };
+        /**
+         * UnreadCountResponse
+         * @description ``by_business`` lists only businesses with unread notifications.
+         */
+        UnreadCountResponse: {
+            /** Total */
+            total: number;
+            /** By Business */
+            by_business: components["schemas"]["BusinessUnreadCount"][];
         };
         /**
          * UploadCategory
@@ -6406,6 +6941,245 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_notification_preferences_api_v1_account_notification_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferences"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_notification_preferences_api_v1_account_notification_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPreferences"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferences"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notifications_api_v1_notifications_get: {
+        parameters: {
+            query?: {
+                business_id?: string | null;
+                unread?: boolean;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListResponse"];
+                };
+            };
+            /** @description `invalid_cursor` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_unread_count_api_v1_notifications_unread_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCountResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mark_all_read_api_v1_notifications_read_all_post: {
+        parameters: {
+            query?: {
+                business_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_read_api_v1_notifications__notification_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemTestNotification"] | components["schemas"]["MatchNotification"] | components["schemas"]["ProposalNotification"] | components["schemas"]["AgreementNotification"] | components["schemas"]["ExchangeNotification"] | components["schemas"]["CancellationNoticeNotification"] | components["schemas"]["MilestoneNotification"] | components["schemas"]["MilestoneSubmittedNotification"] | components["schemas"]["MilestoneReminderNotification"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no such notification, or it is not the caller's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

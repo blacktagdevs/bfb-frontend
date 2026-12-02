@@ -61,7 +61,6 @@
 .topbar-search input { border: 0; background: transparent; outline: 0; width: 100%; font-size: var(--text-lg); }
 .topbar-search kbd { border: 1px solid var(--border); background: var(--surface-muted); border-radius: var(--radius-xs); padding: 3px 6px; font-size: var(--text-xs); color: var(--text-faint); white-space: nowrap; }
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-.notification-dot { position: absolute; width: 6px; height: 6px; border-radius: var(--radius-round); background: #e45d6a; border: 1px solid white; right: 9px; top: 8px; }
 .menu-button, .mobile-close { display: none; }
 .app-content { width: min(var(--content-max), calc(100% - var(--app-gutter))); margin: 0 auto; padding: 43px 0 70px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 30px; }

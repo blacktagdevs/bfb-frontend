@@ -89,7 +89,7 @@ describe('exchange workspace copy', () => {
     const toReview = withMilestones([{}, { status: 'submitted', review_due_at: '2027-02-15T10:00:00Z' }])
     expect(next(toReview)).toBe('Review “First monthly reconciliation” from Northside Studio by 15 Feb 2027: accept it or ask for changes.')
     expect(next(toReview, false)).toMatch(/ask for changes\. An owner or administrator of Northstar Digital does this\.$/)
-    expect(next(withMilestones([{ status: 'submitted', review_due_at: '2027-01-23T10:00:00Z' }, {}, { status: 'accepted' }]))).toBe('Nothing for you to do now. Northside Studio needs to review “Logo concepts”, due by 23 Jan 2027.')
+    expect(next(withMilestones([{ status: 'submitted', review_due_at: '2027-01-23T10:00:00Z' }, {}, { status: 'accepted' }]))).toBe('Nothing for you to do now. Northside Studio has been notified to review “Logo concepts”, due by 23 Jan 2027.')
     expect(next(withMilestones([{ status: 'accepted' }, {}, { status: 'accepted' }]))).toBe('Nothing for you to do now. Northside Studio delivers “First monthly reconciliation” next, due 10 Feb 2027.')
     expect(next(withMilestones([{ status: 'accepted' }, { status: 'accepted' }, { status: 'accepted' }]))).toBe('Every milestone is accepted. Mark the exchange complete; Northside Studio then confirms it.')
     expect(next(exchangeDetail({ status: 'completed' }))).toBe('The exchange is complete. There is nothing more to do.')
@@ -171,7 +171,7 @@ describe('exchange workspace', () => {
     const standing = screen.getByRole('region', { name: 'Where it stands' })
     expect(standing).toHaveTextContent('1 of 3 milestones accepted.')
     expect(within(standing).getByRole('progressbar', { name: 'Milestones accepted' })).toHaveAttribute('aria-valuenow', '1')
-    expect(standing).toHaveTextContent('Next step for Northstar Digital: Nothing for you to do now. Northside Studio needs to review “Logo concepts”, due by 23 Jan 2027.')
+    expect(standing).toHaveTextContent('Next step for Northstar Digital: Nothing for you to do now. Northside Studio has been notified to review “Logo concepts”, due by 23 Jan 2027.')
     expect(within(screen.getByRole('region', { name: 'Status' })).getByText('Progress').nextSibling).toHaveTextContent('1 of 3 milestones accepted')
 
     cleanup()

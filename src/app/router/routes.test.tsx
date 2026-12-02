@@ -24,6 +24,7 @@ const cases: Array<{ path: string; heading: RegExp; shell: boolean }> = [
   { path: '/business/99', heading: /^Peachtree Growth Co\.$/, shell: true },
   { path: '/exchanges', heading: /Keep every trade moving/, shell: true },
   { path: '/messages', heading: /Business conversations/, shell: true },
+  { path: '/notifications', heading: /What needs you, and what changed/, shell: true },
   { path: '/profile', heading: /Show partners what makes you valuable/, shell: true },
   { path: '/listings', heading: /Manage what you trade/, shell: true },
   { path: '/not-a-page', heading: /Exchange what your business does best/, shell: false },
