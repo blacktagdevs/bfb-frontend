@@ -380,9 +380,31 @@ Use two businesses with an active exchange, and a user who also belongs to a sec
 | 20.5 | Stop the API and press a switch, then reload | The switch goes back with a red toast; after the reload, an error with a retry | [ ] |
 | 20.6 | Repeat 20.1 and 20.2 by keyboard and at phone width (about 390 px) | Space and Enter toggle; no sideways scrolling | [ ] |
 
+## 21. Messages
+
+Use two businesses that both accepted a match, with a window for each.
+
+| # | Steps | Expected | Pass |
+|---|---|---|---|
+| 21.1 | As a business without accepted matches, open Messages | "No conversations yet" with a link to your matches | [ ] |
+| 21.2 | As A open the accepted match and press "Message <B>" | The conversation opens at `/messages/<id>`, with a Match chip | [ ] |
+| 21.3 | Write two lines with Shift+Enter, then press Enter | One message on the right with both lines; the list shows "You: …" | [ ] |
+| 21.4 | As B wait up to a minute | The sidebar's Messages item shows 1, and the bell has "New message", which opens the thread | [ ] |
+| 21.5 | Open it | The sidebar count, the row's count and the bell's item clear; A's sender name is under the message | [ ] |
+| 21.6 | Attach a PDF and an image and send without text; open one as the other business | Both appear; the file opens in a new tab | [ ] |
+| 21.7 | Attach a `.txt` file, one over 15 MB, or a sixth file | Each is refused with a reason | [ ] |
+| 21.8 | Stop the API and send; start it and press "Try again" | "Not sent" with the text kept, then sent once | [ ] |
+| 21.9 | Open a thread with more than 50 messages and press "Load earlier messages" | Older ones appear above and the thread stays where you were reading | [ ] |
+| 21.10 | Search for part of a name, then for nonsense | The list follows; "No conversations with “…”" | [ ] |
+| 21.11 | Open the proposal and the exchange from the same match and press "Message <B>" | The same conversation; its chip follows the newest step | [ ] |
+| 21.12 | Open a conversation whose match was declined or expired | Read-only, with a line saying why | [ ] |
+| 21.13 | Open a conversation's address while acting for another business | "We couldn't find this conversation", naming the active business | [ ] |
+| 21.14 | Repeat 21.2 to 21.6 by keyboard and at phone width (about 390 px) | The list or the thread, with a back arrow; no sideways scrolling | [ ] |
+
 ## Known gaps (not failures)
 
-- Messages, the landing page, the dashboard's "Recommended for you", activity and its other stats still use demo data until their phases. Exchanges are real, from delivery and review to completion, cancellation and disputes. Notification emails are covered by the next point.
+- The landing page, the dashboard's "Recommended for you", activity and its other stats still use demo data until their phases. Exchanges are real, from delivery and review to completion, cancellation and disputes. Notification emails are covered by the next point.
 - Emails are printed, not sent, until an email provider is chosen ([DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md) row 37).
 - Signing uses the development provider (a typed name inside BFB) locally. Staging and production have no signature provider yet, so the second confirmation there says signing isn't switched on ([DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md) row 135).
+- Known issues to fix later are in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 - Design and product items waiting on sign-off are in [DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md). A flow that passes here can still change there.

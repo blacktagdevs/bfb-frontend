@@ -29,6 +29,7 @@ import { BusinessSwitcher } from '../../features/businesses/BusinessSwitcher'
 import { ProfileProgressCard } from '../../features/businesses/ProfileProgressCard'
 import { ProfileStatusBanner } from '../../features/businesses/ProfileStatusBanner'
 import { useLoadWaitingMatches, useWaitingMatches } from '../../features/matching/waitingMatches'
+import { useLoadUnreadMessages, useUnreadMessages } from '../../features/messages/unreadMessages'
 import { NotificationBell } from '../../features/notifications/NotificationBell'
 import { useLoadUnread } from '../../features/notifications/unreadNotifications'
 import { useLoadWaitingProposals, useWaitingProposals } from '../../features/proposals/waitingProposals'
@@ -48,9 +49,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { count: waitingMatches } = useWaitingMatches(activeBusinessId)
   useLoadWaitingProposals(activeBusinessId)
   const waitingProposals = useWaitingProposals(activeBusinessId)
+  useLoadUnreadMessages(activeBusinessId)
+  const unreadMessages = useUnreadMessages(activeBusinessId)
   const userId = useSessionStore((state) => state.user?.id ?? null)
   useLoadUnread(hasBusiness ? userId : null)
-  const navItems: Array<{ id: string; label: string; icon: typeof LayoutDashboard; count?: string; countLabel?: string; unread?: boolean; prefix?: string }> = [
+  const navItems: Array<{ id: string; label: string; icon: typeof LayoutDashboard; count?: string; countLabel?: string; prefix?: string }> = [
     { id: paths.dashboard, label: 'Dashboard', icon: LayoutDashboard },
     { id: paths.marketplace, label: 'Marketplace', icon: Compass },
     {
@@ -72,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     { id: paths.agreements, label: 'Agreements', icon: ScrollText, prefix: `${paths.agreements}/` },
     { id: paths.saved, label: 'Saved businesses', icon: Bookmark },
     { id: paths.exchanges, label: 'Exchanges', icon: Handshake, prefix: `${paths.exchanges}/` },
-    { id: paths.messages, label: 'Messages', icon: MessageCircle, unread: true },
+    { id: paths.messages, label: 'Messages', icon: MessageCircle, prefix: `${paths.messages}/`, count: unreadMessages ? (unreadMessages > 99 ? '99+' : String(unreadMessages)) : undefined, countLabel: unreadMessages ? `${unreadMessages} unread` : undefined },
   ]
   const manageItems = [
     { id: paths.profile, label: 'Business profile', icon: Building2 },
@@ -86,9 +89,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sidebar-head"><Logo /><button className="icon-button mobile-close" onClick={() => setMobileOpen(false)}><X size={20} /></button></div>
         <nav className="side-nav">
           <span className="side-label">Workspace</span>
-          {navItems.map(({ id, label, icon: Icon, count, countLabel, unread, prefix }) => (
+          {navItems.map(({ id, label, icon: Icon, count, countLabel, prefix }) => (
             <button key={id} className={pathname === id || (prefix && pathname.startsWith(prefix)) || (id === paths.marketplace && pathname.startsWith(businessPathPrefix)) ? 'active' : ''} onClick={() => { go(id); setMobileOpen(false) }}>
-              <Icon size={19} /> {label} {count && <span className="nav-count" aria-label={countLabel}>{count}</span>} {unread && <span className="message-dot" />}
+              <Icon size={19} /> {label} {count && <span className="nav-count" aria-label={countLabel}>{count}</span>}
             </button>
           ))}
           <span className="side-label side-label-second">Manage</span>

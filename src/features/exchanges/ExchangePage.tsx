@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarDays, FileSearch, Layers, PackageCheck, RotateCcw } 
 import { Link, useParams } from 'react-router-dom'
 
 import { paths } from '../../app/router/paths'
+import { MessageLink } from '../messages/MessageLink'
 import { EmptyState, ErrorState, LoadingState, showToast } from '../../components/feedback'
 import { toApiError, type ApiError } from '../../lib/api/errors'
 import { useActiveBusiness } from '../../lib/businesses/useActiveBusiness'
@@ -146,6 +147,7 @@ function ExchangeView({ exchangeId }: { exchangeId: string }) {
           <div className="match-card-pills">
             <span className={`match-pill exchange-pill-${exchange.status}`}>{statusLabel}</span>
           </div>
+          <MessageLink matchId={exchange.match_id} name={other.display_name} />
         </div>
       </div>
       <div className="match-layout proposal-review-layout">

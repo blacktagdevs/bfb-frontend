@@ -158,3 +158,4 @@ The queue lists businesses `in_review`, oldest submission first, 20 per page (`#
 - [System design](./docs/SYSTEM_DESIGN.md)
 - [Legal and compliance framework](./docs/LEGAL.md)
 - [Market research](./docs/MARKET_RESEARCH.md)
+- [Known issues](./docs/KNOWN_ISSUES.md)

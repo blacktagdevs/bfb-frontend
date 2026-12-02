@@ -46,6 +46,7 @@ const COPY: { [T in NotificationType]: (data: DataOf<T>) => NotificationCopy } =
   'dispute.opened': (d) => ({ title: 'Dispute opened', line: `${d.other_business_name} opened a dispute. You can respond.` }),
   'dispute.responded': (d) => ({ title: 'Dispute response', line: `${d.other_business_name} responded to your dispute.` }),
   'dispute.withdrawn': (d) => ({ title: 'Dispute withdrawn', line: `${d.other_business_name} withdrew its dispute.` }),
+  'messages.received': (d) => ({ title: 'New message', line: `${d.other_business_name} sent you a message.` }),
   'dispute.closed': (d) => ({ title: 'Dispute closed', line: `BFB staff closed the dispute with ${d.other_business_name}.` }),
 }
 
@@ -70,6 +71,8 @@ export function notificationPath(notification: Notification): string | null {
       return paths.agreement(link.id)
     case 'exchange':
       return paths.exchange(link.id)
+    case 'conversation':
+      return paths.conversation(link.id)
     default:
       return null
   }

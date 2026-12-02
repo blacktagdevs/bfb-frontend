@@ -39,7 +39,6 @@
 .side-nav button:hover { background: #f5f8fb; color: var(--navy); }
 .side-nav button.active { background: var(--pale-blue); color: var(--blue); }
 .nav-count { margin-left: auto; color: var(--blue); background: white; border-radius: var(--radius-lg); padding: 1px 6px; font-size: var(--text-sm); }
-.message-dot { width: 7px; height: 7px; background: var(--blue); border-radius: var(--radius-round); margin-left: auto; }
 .sidebar-growth { margin-top: auto; background: #f4f9ff; border: 1px solid #dceeff; border-radius: var(--radius-card); padding: 15px; display: flex; flex-direction: column; }
 .growth-icon { color: var(--blue); margin-bottom: 8px; }
 .sidebar-growth strong { font-size: var(--text-base); color: var(--navy); }

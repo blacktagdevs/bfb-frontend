@@ -290,7 +290,7 @@ Built as described unless changed here. None of it is approved yet.
 | 236 | Page | `/notifications`, reached from the panel (not in the sidebar): All and Unread tabs, a business menu when you have more than one (default: all of them), "Load more". "Mark all as read" covers the chosen business, or all of them | |
 | 237 | Times | "Just now", "5 min ago", "3 h ago", "2 days ago", then the date after a week | |
 | 238 | Count failures | Silent: the last known count stays and the next refresh is a minute away (or on returning to the tab) | |
-| 239 | Conversation and profile links | The API has no such links yet (messages and reviews are later packages), so nothing leads there until FE-7.3 and FE-7.6 add them | |
+| 239 | Conversation and profile links | A "New message" notification opens its conversation (FE-7.3). Nothing links to a review or profile until FE-7.6 | |
 
 ## Notification settings (FE-7.2)
 
@@ -302,7 +302,24 @@ Built as described unless changed here. None of it is approved yet.
 | 241 | Saving | Saved on change with a toast ("Matches emails are off."). One save at a time: presses during a save are ignored, because a save replaces every switch. A failed save puts the switch back and shows a red toast | |
 | 242 | Where it is linked | A gear in the notification panel's header, and "Notification settings" in the account menu (the business switcher), under "Create another business". Not in the sidebar | |
 | 243 | Whose settings | The user's own, for every business they belong to. The page says so | |
-| 244 | Messages and Reviews switches | Shown and saved now, though nothing sends those emails until messages and reviews are built | |
+| 244 | Messages and Reviews switches | Both shown and saved. Message emails exist since API-7.4; nothing sends review emails until reviews are built | |
+
+## Messages (FE-7.3)
+
+Built as described unless changed here. None of it is approved yet.
+
+| # | Decision | Default | Approved |
+|---|---|---|---|
+| 245 | Layout | `/messages`: the list on the left (300 px) and the thread on the right, as in the prototype. The search box, chips and bubbles keep its look | |
+| 246 | Opening | `/messages` opens no conversation by itself ("Choose a conversation"), because opening one marks it read | |
+| 247 | Phones | Up to 620 px wide, the list or the thread, with a back arrow in the thread | |
+| 248 | List row | Logo, name, last message ("You:" before your own, "Sent a file" without text), a Match, Proposal or Exchange chip, the time (today) or day, and the unread count | |
+| 249 | Thread | Your business on the right, with a colleague's name under their messages; the other business on the left with the sender's name. "Today", "Yesterday" or the date between days. The header's button opens the match, proposal or exchange | |
+| 250 | Composer | Files upload as they are chosen (JPEG, PNG, WebP or PDF, 15 MB each) and sit above the text until sent | |
+| 251 | Failed messages | Stay in the thread as "Not sent" with "Try again" and "Discard". They are not kept if you leave the thread; if sending fails after you left, a red toast says so | |
+| 252 | New messages in an open thread | Appear after you send or reopen it. Live updates come with FE-7.5; until then the sidebar count refreshes every minute | |
+| 253 | "Message <business>" | A small secondary button in the heading of the match (once both accepted), proposal and exchange pages | |
+| 254 | Closed conversations | A line with a lock in place of the composer: the match is no longer active, or the exchange ended more than 90 days ago | |
 
 ## Before staging
 

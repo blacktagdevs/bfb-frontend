@@ -7,7 +7,7 @@ import { businessPath } from '../../lib/businesses/activeBusiness'
 
 export type Upload = components['schemas']['UploadResponse']
 export type ImageCategory = 'logo' | 'cover'
-export type UploadCategory = ImageCategory | 'portfolio' | 'exchange_delivery'
+export type UploadCategory = ImageCategory | 'portfolio' | 'exchange_delivery' | 'message_attachment'
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 
@@ -64,7 +64,7 @@ export function checkPortfolioFile(file: File): string | null {
 
 /**
  * Upload a file for the business: a logo, a cover or a portfolio work sample (owners and
- * administrators), or a milestone delivery (any member). Resolves with the upload, whose `id` the record stores and whose `url` is a
+ * administrators), or a milestone delivery or message attachment (any member). Resolves with the upload, whose `id` the record stores and whose `url` is a
  * short-lived preview link.
  */
 export async function uploadFile(

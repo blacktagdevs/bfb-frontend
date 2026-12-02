@@ -45,6 +45,7 @@ const SAMPLES: Record<NotificationType, { data: object; title: string; line: Reg
   'exchange.cancellation_noticed': { data: { ...exchange, effective_at: '2027-02-01T12:00:00Z' }, title: 'Notice to cancel', line: /cancelled on 1 Feb/ },
   'exchange.cancellation_withdrawn': { data: exchange, title: 'Notice withdrawn', line: /withdrew its notice/ },
   'exchange.cancelled': { data: exchange, title: 'Exchange cancelled', line: /Your exchange with Northside Studio is cancelled/ },
+  'messages.received': { data: { conversation_id: 'c-1', message_id: 'message-1', message_number: 1, ...other }, title: 'New message', line: /Northside Studio sent you a message/ },
   'dispute.opened': { data: exchange, title: 'Dispute opened', line: /opened a dispute/ },
   'dispute.responded': { data: exchange, title: 'Dispute response', line: /responded to your dispute/ },
   'dispute.withdrawn': { data: exchange, title: 'Dispute withdrawn', line: /withdrew its dispute/ },
@@ -169,7 +170,8 @@ describe('notification copy', () => {
     expect(path({ kind: 'proposal', id: 'x' })).toBe('/proposals/x')
     expect(path({ kind: 'agreement', id: 'x' })).toBe('/agreements/x')
     expect(path({ kind: 'exchange', id: 'x' })).toBe('/exchanges/x')
-    expect(path({ kind: 'conversation', id: 'x' })).toBeNull()
+    expect(path({ kind: 'conversation', id: 'x' })).toBe('/messages/x')
+    expect(path({ kind: 'profile', id: 'x' })).toBeNull()
     expect(path(null)).toBeNull()
   })
 
