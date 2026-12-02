@@ -1,6 +1,6 @@
 # BFB Frontend Work Packages
 
-This file breaks the [development plan](DEVELOPMENT_PLAN.md#delivery-phases) into packages that one agent session can finish in one pull request. Phases 1 to 6 are broken down in detail. Later phases stay as outlines in the development plan and will be broken down when the phase before them is close to done.
+This file breaks the [development plan](DEVELOPMENT_PLAN.md#delivery-phases) into packages that one agent session can finish in one pull request. Phases 1 to 7 are broken down in detail. Later phases stay as outlines in the development plan and will be broken down when the phase before them is close to done.
 
 The API has a matching file: `bfb-api/docs/WORK_PACKAGES.md`. Frontend packages list the API packages they need.
 
@@ -51,8 +51,16 @@ A slice is a working piece of the product you can demo end to end. It is done wh
 | S21 Review | The receiving business accepts or asks for changes; a reminder and silence lead to deemed acceptance | API-6.3 | FE-6.3 |
 | S22 Complete | With every milestone accepted, both businesses confirm completion and download the completion record | API-6.4 | FE-6.4 |
 | S23 Cancel or dispute | Give cancellation notice, open a dispute, and close it as staff | API-6.5 | FE-6.5 |
+| S24 Notifications | Act on a match, proposal, agreement or exchange: the other business sees it in the bell and gets an email (logged by the console sender until a provider is chosen) | API-7.1, API-7.2, API-7.3 | FE-7.1 |
+| S25 Notification settings | Turn email off for a kind of notification and stop receiving it | API-7.2 | FE-7.2 |
+| S26 Conversations | Message the other business from a match, proposal or exchange, with attachments and unread counts | API-7.4 | FE-7.3 |
+| S27 System messages | Important steps (proposal sent, agreement signed, delivery submitted, …) appear in the conversation as system messages | API-7.5 | FE-7.4 |
+| S28 Realtime | The bell, unread counts and an open conversation update without a reload | API-7.6 | FE-7.5 |
+| S29 Reviews | After a completed exchange, each business reviews the other; reviews appear on the public profile | API-7.7 | FE-7.6 |
+| S30 Phone-ready | Messages, notifications, the exchange page and delivery review work at phone width | none | FE-7.7 |
+| S31 Install and push (proposed) | Install BFB to the home screen and get push notifications | API-7.8 | FE-7.8 |
 
-Recommended order is S0 through S8. The frontend S0 packages need no API work and can start now.
+Recommended order is S0 through S8. The frontend S0 packages need no API work and can start now. In Phase 7, S24 comes first; S25 and S26 can then run in parallel, then S27 and S28. S29 can run any time after S24, and S30 after S26. S31 waits for Jamar's go-ahead.
 
 ## Status
 
@@ -95,6 +103,14 @@ Recommended order is S0 through S8. The frontend S0 packages need no API work an
 | FE-6.4 | Completion | FE-6.3, API-6.4 | done |
 | FE-6.5 | Cancellation and disputes | FE-6.1, API-6.5 | done |
 | FE-6.6 | Exchange follow-ups | FE-6.5, API-6.6 | done |
+| FE-7.1 | Notification center | FE-1.2, API-7.3 | todo |
+| FE-7.2 | Notification settings | FE-7.1, API-7.2 | todo |
+| FE-7.3 | Messages from the API | FE-7.1, API-7.4 | todo |
+| FE-7.4 | System messages in conversations | FE-7.3, API-7.5 | todo |
+| FE-7.5 | Realtime updates | FE-7.3, API-7.6 | todo |
+| FE-7.6 | Reviews | FE-6.4, API-7.7 | todo |
+| FE-7.7 | Phone-width pass | FE-7.3 | todo |
+| FE-7.8 | Installable app and push (proposed) | FE-7.1, API-7.8, go-ahead | blocked |
 
 ## Phase 0: Foundation
 
@@ -521,3 +537,89 @@ Scope (uses API-6.6; sign-off rows 215 to 219):
 
 Done when:
 - Tests cover the new dates, the IP wording for each option, Status, each way a cancelled exchange ended, and the superseded history line.
+
+## Phase 7: Messaging, notifications and reviews
+
+Phase goal: businesses hear about what needs them without opening BFB, talk to each other inside it, and build a record of trust once an exchange is done. Notification types, recipients, message rules, realtime and reviews are in the Phase 7 section of `bfb-api/docs/WORK_PACKAGES.md`; the defaults are rows 220 to 229 in [DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md).
+
+Once notifications exist (FE-7.1), screens that said what the other business needs to do "on the exchange" can say the other business has been notified (rows 159, 166 and 188).
+
+The approved look stays. The Signal redesign canvas is an exploration and is not part of any Phase 7 package unless Jamar signs it off.
+
+Design sign-off rows: FE-7.1 uses rows 230 to 239, FE-7.2 240 to 244, FE-7.3 245 to 254, FE-7.4 255 to 259, FE-7.5 260 to 264, FE-7.6 265 to 274, FE-7.7 275 to 279 and FE-7.8 280 to 284.
+
+### FE-7.1 Notification center
+
+Scope:
+- A bell in the topbar with the unread count for the active business (a dot when other businesses you belong to have unread ones). It opens a panel with the latest 20: icon by category, title and one line built from the notification's type and data (copy lives in the frontend, unknown types fall back to a generic line), relative time, unread marking, and "Mark all as read".
+- Clicking one marks it read and goes to its target (exchange, proposal, agreement, match, conversation, profile).
+- `/notifications`: the full list with All and Unread, filtered by business, paginated.
+- The unread count refreshes every 60 seconds and on window focus until FE-7.5 replaces it.
+- Update the Phase 6 copy that avoided saying the other business was told (rows 166 and 188), now that it is.
+
+Done when:
+- Tests cover the count, the panel, copy for every notification type the API lists plus an unknown one, mark read and mark all read, navigation to each target kind, and empty and error states.
+
+### FE-7.2 Notification settings
+
+Scope:
+- `/settings/notifications`: one email switch per category (matches, proposals, agreements, exchanges, messages, reviews) with a line on what each covers, saved on change with a toast. A note that in-app notifications are always on and that account and security emails cannot be turned off.
+- Linked from the notification panel and the account menu.
+
+Done when:
+- Tests cover loading, saving each switch, a failed save reverting the switch, and the notes.
+
+### FE-7.3 Messages from the API
+
+Scope:
+- Replace `src/mocks/conversations.ts` on `/messages`: the conversation list for the active business (other business's logo and name, context chip such as "Proposal" or "Exchange", last message, time, unread count), search by business name, and the thread with cursor pagination ("Load earlier messages"), date separators, own messages on the right, sender names for the other business's members.
+- Composer: text up to 5,000 characters (Enter sends, Shift+Enter for a new line), up to 5 attachments through the existing upload flow (category `message_attachment`), sending state and retry on failure.
+- Opening a thread marks it read. `/messages/<conversation_id>` links straight to a thread.
+- "Message <business>" on the match, proposal and exchange pages opens their conversation. Closed conversations (declined or expired match, exchange closed more than 90 days ago) show read-only with a line saying why.
+- Unread count on the sidebar's Messages item.
+
+Done when:
+- Tests cover the list, opening and reading a thread, sending text and files, a failed send, loading earlier messages, the links from match, proposal and exchange pages, read-only conversations, and the empty state. The demo conversations are removed.
+
+### FE-7.4 System messages in conversations
+
+Scope:
+- System messages render as centred cards in the thread (icon, one line from type and data, a link such as "Open exchange"), distinct from people's messages. Unknown types fall back to a generic line.
+- The conversation list shows a system message as the last message when it is the latest.
+
+Done when:
+- Tests cover every system message type the API lists, an unknown one, and links.
+
+### FE-7.5 Realtime updates
+
+Scope:
+- One `EventSource` per signed-in session: get a ticket, connect, reconnect with backoff and a new ticket when the server closes the stream, `Last-Event-ID` on reconnect, refetch on `resync`. Paused while the tab is hidden for more than 5 minutes.
+- New notifications update the bell (and show a toast for ones that ask you to act); new messages appear in an open thread and update unread counts; `conversation.read` clears counts in other tabs.
+- If the stream can't connect, fall back to the FE-7.1 polling.
+
+Done when:
+- Tests (with a mocked `EventSource`) cover each event, reconnecting, resync, the polling fallback, and no duplicate messages when a sent message also arrives over the stream.
+
+### FE-7.6 Reviews
+
+Scope:
+- On a completed exchange, owners and administrators see "Review <business>" until the window closes, with the date it closes. The form: a 1 to 5 rating (radio buttons styled as stars, keyboard accessible) and a required comment, with a line that both reviews publish together.
+- After submitting: your review, and "<other> hasn't reviewed yet" or theirs once published. Members see a lock line.
+- Public business profile: average rating and count near the name, and a Reviews section (newest first, "Show more"), each with the reviewing business, rating, comment and month.
+- Marketplace cards show the rating and count when a business has reviews.
+
+Done when:
+- Tests cover the form (rating required, comment required), the window closed, hidden until published, the profile summary and list, cards with and without reviews, and the members' lock line.
+
+### FE-7.7 Phone-width pass
+
+Scope:
+- At 390 px wide: the app shell's sidebar becomes a menu button, `/messages` shows the list then the thread full width with a back button, the notification panel goes full screen, and the exchange page stacks its side column under the milestones with delivery and review forms usable one-handed (inputs at least 16 px so iOS does not zoom, touch targets at least 44 px).
+- No new features; only layout and the media queries for it.
+
+Done when:
+- Each listed screen checked at 390 px and 768 px, with screenshots in the pull request, and a user-flow test section for phone width.
+
+### FE-7.8 Installable app and push (proposed)
+
+Waiting for Jamar's go-ahead. If approved: `vite-plugin-pwa` (new dependency, needs approval) with a manifest, icons from the BFB mark (including a maskable one) and a service worker that caches the app shell only, never API data; "Turn on notifications on this device" in notification settings, which asks permission and registers a push subscription (API-7.8); notification clicks open the target route; on iPhone, a short "Add to Home Screen" guide, since push needs the app installed there.
