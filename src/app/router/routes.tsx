@@ -40,7 +40,7 @@ import { Onboarding } from '../../features/onboarding/Onboarding'
 import { AcceptInvitePage } from '../../features/team/AcceptInvitePage'
 import { TeamPage } from '../../features/team/TeamPage'
 import { businesses } from '../../mocks/businesses'
-import { adminBusinessPattern, adminDisputePattern, adminMatchPattern, agreementPattern, exchangePattern, exchangeTermsVersionPattern, getBusinessIdFromPath, isBusinessUuid, matchPattern, paths, proposalEditPattern, proposalPattern, proposalVersionPattern, publicBusinessPattern } from './paths'
+import { adminBusinessPattern, adminDisputePattern, adminMatchPattern, agreementPattern, exchangePattern, exchangeTermsVersionPattern, getBusinessIdFromPath, isBusinessUuid, matchPattern, messagesPattern, paths, proposalEditPattern, proposalPattern, proposalVersionPattern, publicBusinessPattern } from './paths'
 import { useActiveBusinessId, useMemberships } from '../../lib/businesses/useActiveBusiness'
 import { RequireAuth } from './RequireAuth'
 import { RequireBusiness } from './RequireBusiness'
@@ -174,7 +174,7 @@ export const routes: RouteObject[] = [
               { path: '/business/:id/*', element: <BusinessRoute /> },
               { path: paths.exchanges, element: <ExchangesPage /> },
               { path: exchangePattern, element: <ExchangePage /> },
-              { path: paths.messages, element: <MessagesPage /> },
+              { path: messagesPattern, element: <MessagesPage /> },
               { path: paths.notifications, element: <NotificationsPage /> },
               { path: paths.notificationSettings, element: <NotificationSettingsPage /> },
               { path: paths.profile, element: <ProfileManagementPage /> },

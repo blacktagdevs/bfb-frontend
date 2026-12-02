@@ -1,59 +1,164 @@
-import { useState } from 'react'
-import { Paperclip, Search, Send } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { MessageCircle, Search } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
-import { Avatar } from '../../components/ui/Avatar'
-import { demoConversations } from '../../mocks/conversations'
+import { paths } from '../../app/router/paths'
+import { EmptyState, ErrorState, LoadingState, showErrorToast } from '../../components/feedback'
+import { toApiError } from '../../lib/api/errors'
+import { useActiveBusiness } from '../../lib/businesses/useActiveBusiness'
+import { useSessionStore } from '../../stores/session'
+import { BusinessLogo } from '../businesses/BusinessLogo'
+import { ConversationThread } from './ConversationThread'
+import { CONTEXT_LABELS, listTime, previewText } from './messageDisplay'
+import { listConversations, type Conversation } from './messagesApi'
 import './MessagesPage.css'
 
+const SEARCH_DELAY_MS = 300
+
+type ListState = { kind: 'loading' } | { kind: 'error'; error: unknown } | { kind: 'ready'; items: Conversation[]; nextCursor: string | null; loadingMore: boolean }
+
+/**
+ * `/messages` and `/messages/:conversationId`: the active business's conversations and one
+ * thread. `/messages?match=<id>` opens the conversation of that match.
+ */
 export function MessagesPage() {
-  const [selected, setSelected] = useState(0)
-  const [draft, setDraft] = useState('')
-  const [sentMessages, setSentMessages] = useState<string[]>([])
-  const conversations = demoConversations
-  const active = conversations[selected]
-  const sendMessage = () => {
-    if (!draft.trim()) return
-    setSentMessages((current) => [...current, draft.trim()])
-    setDraft('')
+  const { conversationId } = useParams()
+  const [params] = useSearchParams()
+  const matchId = params.get('match')
+  const navigate = useNavigate()
+  const business = useActiveBusiness()
+  const userId = useSessionStore((state) => state.user?.id ?? null)
+  const [typed, setTyped] = useState('')
+  const [search, setSearch] = useState('')
+  const [list, setList] = useState<ListState>({ kind: 'loading' })
+  const [reloadKey, setReloadKey] = useState(0)
+  const request = useRef(0)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(typed.trim()), SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [typed])
+
+  const load = useCallback(async (quiet: boolean) => {
+    const current = ++request.current
+    if (!quiet) setList({ kind: 'loading' })
+    try {
+      const page = await listConversations(business.id, { search })
+      if (current === request.current) setList((shown) => {
+        // A quiet refresh keeps the pages already loaded below the newest one.
+        const rest = quiet && shown.kind === 'ready' ? shown.items.filter((item) => !page.items.some((other) => other.id === item.id)) : []
+        return { kind: 'ready', items: [...page.items, ...rest], nextCursor: rest.length > 0 && shown.kind === 'ready' ? shown.nextCursor : page.next_cursor, loadingMore: false }
+      })
+    } catch (error) {
+      // A quiet refresh that fails leaves the list as it was.
+      if (current === request.current) setList((shown) => (quiet && shown.kind === 'ready' ? { ...shown, loadingMore: false } : { kind: 'error', error }))
+    }
+  }, [business.id, search])
+
+  useEffect(() => {
+    void load(false)
+    return () => {
+      request.current += 1
+    }
+  }, [load, reloadKey])
+
+  // Stable for the thread: typing in the search must not reload it.
+  const latestLoad = useRef(load)
+  useEffect(() => {
+    latestLoad.current = load
+  }, [load])
+  const sent = useCallback(() => void latestLoad.current(true), [])
+  const read = useCallback((id: string) => {
+    setList((shown) => (shown.kind === 'ready' ? { ...shown, items: shown.items.map((item) => (item.id === id ? { ...item, unread: 0 } : item)) } : shown))
+  }, [])
+
+  useEffect(() => {
+    if (!matchId || conversationId) return
+    let live = true
+    listConversations(business.id, { matchId })
+      .then(({ items }) => {
+        if (!live) return
+        if (!items[0]) showErrorToast('There is no conversation for this match yet. It starts once both businesses accept.')
+        navigate(items[0] ? paths.conversation(items[0].id) : paths.messages, { replace: true })
+      })
+      .catch((error: unknown) => {
+        if (!live) return
+        showErrorToast(`We couldn’t open the conversation. ${toApiError(error).userMessage}`)
+        navigate(paths.messages, { replace: true })
+      })
+    return () => {
+      live = false
+    }
+  }, [business.id, matchId, conversationId, navigate])
+
+  const loadMore = async () => {
+    if (list.kind !== 'ready' || !list.nextCursor) return
+    const shown = list
+    setList({ ...shown, loadingMore: true })
+    const current = request.current
+    try {
+      const page = await listConversations(business.id, { search, cursor: shown.nextCursor })
+      if (current === request.current) setList({ kind: 'ready', items: [...shown.items, ...page.items], nextCursor: page.next_cursor, loadingMore: false })
+    } catch (error) {
+      if (current === request.current) setList({ ...shown, loadingMore: false })
+      showErrorToast(`We couldn’t load more conversations. ${toApiError(error).userMessage}`)
+    }
   }
 
+  const none = list.kind === 'ready' && list.items.length === 0 && !search
   return (
     <>
       <div className="page-heading messages-heading">
         <div><span>MESSAGES</span><h1>Business conversations.</h1><p>Keep proposal details and exchange communication in one place.</p></div>
       </div>
-      <div className="messages-layout">
-        <aside className="conversation-list">
-          <div className="conversation-search"><Search size={16} /><input placeholder="Search conversations..." aria-label="Search conversations" /></div>
-          {conversations.map((conversation, index) => (
-            <button key={conversation.business.id} className={selected === index ? 'active' : ''} onClick={() => setSelected(index)}>
-              <Avatar business={conversation.business} />
-              <span><strong>{conversation.business.name}</strong><small>{conversation.preview}</small></span>
-              <em>{conversation.time}</em>
-              {conversation.unread > 0 && <b>{conversation.unread}</b>}
-            </button>
-          ))}
-        </aside>
-        <section className="message-panel">
-          <header className="message-panel-head">
-            <Avatar business={active.business} />
-            <div><strong>{active.business.name}</strong><span>Usually replies within a day</span></div>
-            <button className="button button-secondary button-small">View exchange</button>
-          </header>
-          <div className="message-thread">
-            <div className="thread-date">TODAY</div>
-            <div className="message incoming"><p>Hi Alex! We reviewed the latest website direction and the overall structure looks great.</p><span>10:14 AM</span></div>
-            <div className="message outgoing"><p>Great to hear. I’ve also added the updated services section and mobile navigation.</p><span>10:28 AM</span></div>
-            <div className="message incoming"><p>{active.preview} Can we confirm the remaining deliverables before Friday?</p><span>11:02 AM</span></div>
-            {sentMessages.map((message, index) => <div className="message outgoing" key={`${message}-${index}`}><p>{message}</p><span>Now</span></div>)}
-          </div>
-          <div className="message-composer">
-            <button className="icon-button"><Paperclip size={18} /></button>
-            <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage() } }} placeholder="Write a message..." aria-label="Write a message" />
-            <button className="button button-primary" onClick={sendMessage}><Send size={16} /> Send</button>
-          </div>
-        </section>
-      </div>
+      {none && !conversationId ? (
+        <EmptyState
+          icon={MessageCircle}
+          title="No conversations yet"
+          description="A conversation starts when you and another business both accept a match."
+          action={<Link className="button button-secondary button-small" to={paths.matches}>See your matches</Link>}
+        />
+      ) : (
+        <div className={`messages-layout ${conversationId ? 'messages-layout-open' : ''}`}>
+          <aside className="conversation-list" aria-label="Conversations">
+            <div className="conversation-search"><Search size={16} aria-hidden="true" /><input type="search" maxLength={100} value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Search by business..." aria-label="Search conversations by business" /></div>
+            {list.kind === 'loading' ? (
+              <LoadingState label="Loading conversations…" />
+            ) : list.kind === 'error' ? (
+              <ErrorState title="We couldn’t load your conversations" error={list.error} onRetry={() => setReloadKey((key) => key + 1)} />
+            ) : list.items.length === 0 ? (
+              <p className="conversation-none">{search ? `No conversations with “${search}”.` : 'No conversations yet.'}</p>
+            ) : (
+              <ul>
+                {list.items.map((item) => (
+                  <li key={item.id}>
+                    <Link className={item.id === conversationId ? 'active' : ''} aria-current={item.id === conversationId ? 'page' : undefined} to={paths.conversation(item.id)}>
+                      <BusinessLogo business={item.other_business} size="small" />
+                      <span>
+                        <strong>{item.other_business.display_name}</strong>
+                        <small>{previewText(item.last_message, userId)}</small>
+                        <i>{CONTEXT_LABELS[item.context.kind]}</i>
+                      </span>
+                      <span className="conversation-meta">
+                        {item.last_message_at && <time dateTime={item.last_message_at}>{listTime(item.last_message_at)}</time>}
+                        {item.unread > 0 && <b aria-label={`${item.unread} unread`}>{item.unread > 99 ? '99+' : item.unread}</b>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {list.kind === 'ready' && list.nextCursor && <button type="button" className="button button-secondary button-small conversation-more" onClick={() => void loadMore()} disabled={list.loadingMore}>{list.loadingMore ? 'Loading…' : 'Load more'}</button>}
+          </aside>
+          {conversationId ? (
+            <ConversationThread key={`${business.id}/${conversationId}`} business={business} conversationId={conversationId} onRead={read} onSent={sent} />
+          ) : (
+            <section className="message-panel message-panel-state message-panel-none" aria-label="Conversation">
+              {matchId ? <LoadingState label="Opening conversation…" /> : <EmptyState icon={MessageCircle} title="Choose a conversation" description="Pick a business on the left to read and write messages." />}
+            </section>
+          )}
+        </div>
+      )}
     </>
   )
 }

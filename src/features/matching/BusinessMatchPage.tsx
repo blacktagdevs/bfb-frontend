@@ -8,6 +8,7 @@ import { toApiError, type ApiError } from '../../lib/api/errors'
 import { updateBusinessRole } from '../../lib/businesses/activeBusiness'
 import { useActiveBusiness } from '../../lib/businesses/useActiveBusiness'
 import { PublicProfileLink } from '../businesses/PublicProfileLink'
+import { MessageLink } from '../messages/MessageLink'
 import { MatchProposalPanel } from '../proposals/MatchProposalPanel'
 import '../proposals/Proposals.css'
 import { FactorList, FitBandBadge } from './FitDisplay'
@@ -129,6 +130,7 @@ export function BusinessMatchPage() {
             <span className={`match-pill match-pill-${match.status}`}>{MATCH_STATUS_LABELS[match.status]}</span>
             <FitBandBadge band={match.fit_band} />
           </div>
+          {match.status === 'accepted' && <MessageLink matchId={match.id} name={other.display_name} />}
         </div>
       </div>
       {notice && <p className="match-notice match-notice-error" role="alert">{notice}</p>}

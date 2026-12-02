@@ -7,6 +7,7 @@ import { resetCategoriesCache } from '../features/businesses/profileApi'
 import { resetBusinessProfile } from '../features/businesses/useBusinessProfile'
 import { resetImageUrls } from '../features/businesses/useImages'
 import { resetWaitingMatches } from '../features/matching/waitingMatches'
+import { resetUnreadMessages } from '../features/messages/unreadMessages'
 import { resetUnread } from '../features/notifications/unreadNotifications'
 import { resetWaitingProposals } from '../features/proposals/waitingProposals'
 import { apiClient } from '../lib/api/client'
@@ -26,6 +27,7 @@ afterEach(() => {
   resetCategoriesCache()
   resetImageUrls()
   resetUnread()
+  resetUnreadMessages()
   resetWaitingMatches()
   resetWaitingProposals()
 })

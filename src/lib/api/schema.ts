@@ -1028,7 +1028,8 @@ export interface paths {
         /**
          * Upload
          * @description Upload a file for the business. Administrators and owners only, except
-         *     ``exchange_delivery`` files, which any member may upload (API-6.2).
+         *     ``exchange_delivery`` and ``message_attachment`` files, which any member may upload
+         *     (API-6.2, API-7.4).
          *
          *     The type and size are checked against the category's limits, and the file's
          *     contents must match its declared type.
@@ -2402,6 +2403,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Conversations
+         * @description Most recent first. ``match_id`` finds the conversation of a match, proposal or
+         *     exchange (they all carry it).
+         */
+        get: operations["list_conversations_api_v1_businesses__business_id__conversations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/conversations/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Unread Messages
+         * @description The caller's unread messages across the business's conversations.
+         */
+        get: operations["get_unread_messages_api_v1_businesses__business_id__conversations_unread_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Conversation */
+        get: operations["get_conversation_api_v1_businesses__business_id__conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Messages
+         * @description Newest first. Pass ``next_cursor`` back as ``cursor`` for earlier messages.
+         */
+        get: operations["list_messages_api_v1_businesses__business_id__conversations__conversation_id__messages_get"];
+        put?: never;
+        /**
+         * Send Message
+         * @description Send text (up to 5,000 characters), up to 5 attachments, or both.
+         */
+        post: operations["send_message_api_v1_businesses__business_id__conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/conversations/{conversation_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Conversation Read
+         * @description The caller has read up to a message. Reading an earlier one changes nothing. Also
+         *     marks their notifications about those messages read.
+         */
+        post: operations["mark_conversation_read_api_v1_businesses__business_id__conversations__conversation_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/conversations/{conversation_id}/messages/{message_id}/attachments/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Message Attachment
+         * @description A short-lived URL to read one of a message's files. Members of either business.
+         */
+        get: operations["get_message_attachment_api_v1_businesses__business_id__conversations__conversation_id__messages__message_id__attachments__upload_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/signatures/{provider}": {
         parameters: {
             query?: never;
@@ -3700,6 +3824,12 @@ export interface components {
             note: string;
         };
         /**
+         * ClosedReason
+         * @description Why nobody can write in a conversation any more.
+         * @enum {string}
+         */
+        ClosedReason: "match_closed" | "exchange_ended";
+        /**
          * CompletenessResponse
          * @description ``score`` is 0 to 100. ``missing`` lists the items still needed before the
          *     business can submit for review, in this order: ``legal_name``, ``description``,
@@ -3792,6 +3922,57 @@ export interface components {
             esign_consent: boolean;
             /** Consent Text Version */
             consent_text_version: string;
+        };
+        /**
+         * ContextKind
+         * @enum {string}
+         */
+        ContextKind: "match" | "proposal" | "exchange";
+        /**
+         * ConversationContext
+         * @description What the conversation is about now: the newest exchange of the match, else its
+         *     newest sent proposal, else the match.
+         */
+        ConversationContext: {
+            kind: components["schemas"]["ContextKind"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** ConversationListResponse */
+        ConversationListResponse: {
+            /** Items */
+            items: components["schemas"]["ConversationResponse"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** ConversationResponse */
+        ConversationResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Match Id
+             * Format: uuid
+             */
+            match_id: string;
+            other_business: components["schemas"]["MatchBusinessSummary"];
+            context: components["schemas"]["ConversationContext"];
+            last_message: components["schemas"]["MessageResponse"] | null;
+            /** Last Message At */
+            last_message_at: string | null;
+            /** Unread */
+            unread: number;
+            closed_reason: components["schemas"]["ClosedReason"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** CreateMatchRequest */
         CreateMatchRequest: {
@@ -4589,6 +4770,14 @@ export interface components {
              */
             password: string;
         };
+        /** MarkReadBody */
+        MarkReadBody: {
+            /**
+             * Message Id
+             * Format: uuid
+             */
+            message_id: string;
+        };
         /** MarketplaceFacetsResponse */
         MarketplaceFacetsResponse: {
             /** Categories */
@@ -4896,6 +5085,126 @@ export interface components {
             /** Business Name */
             business_name: string;
             role: components["schemas"]["BusinessRole"];
+        };
+        /** MessageAttachmentResponse */
+        MessageAttachmentResponse: {
+            /**
+             * Upload Id
+             * Format: uuid
+             */
+            upload_id: string;
+            /** Original Filename */
+            original_filename: string | null;
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+        };
+        /** MessageAttachmentUrlResponse */
+        MessageAttachmentUrlResponse: {
+            /**
+             * Upload Id
+             * Format: uuid
+             */
+            upload_id: string;
+            /** Original Filename */
+            original_filename: string | null;
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Url */
+            url: string;
+            /**
+             * Url Expires At
+             * Format: date-time
+             */
+            url_expires_at: string;
+        };
+        /** MessageData */
+        MessageData: {
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            /**
+             * Message Id
+             * Format: uuid
+             */
+            message_id: string;
+            /** Message Number */
+            message_number: number;
+            /** Other Business Name */
+            other_business_name: string;
+        };
+        /**
+         * MessageKind
+         * @enum {string}
+         */
+        MessageKind: "text" | "system";
+        /** MessageListResponse */
+        MessageListResponse: {
+            /** Items */
+            items: components["schemas"]["MessageResponse"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** MessageNotification */
+        MessageNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Id */
+            business_id: string | null;
+            category: components["schemas"]["NotificationCategory"];
+            link: components["schemas"]["NotificationLink"] | null;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "messages.received";
+            data: components["schemas"]["MessageData"];
+        };
+        /** MessageResponse */
+        MessageResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            /** Number */
+            number: number;
+            kind: components["schemas"]["MessageKind"];
+            /** Sender User Id */
+            sender_user_id: string | null;
+            /** Sender Name */
+            sender_name: string | null;
+            /** Sender Business Id */
+            sender_business_id: string | null;
+            /** Body */
+            body: string;
+            /** Attachments */
+            attachments: components["schemas"]["MessageAttachmentResponse"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** MilestoneData */
         MilestoneData: {
@@ -5228,6 +5537,22 @@ export interface components {
             milestone_ids?: string[];
         };
         /**
+         * NewMessageBody
+         * @description Text, attachments or both.
+         */
+        NewMessageBody: {
+            /**
+             * Body
+             * @default
+             */
+            body: string;
+            /**
+             * Attachment Upload Ids
+             * @default []
+             */
+            attachment_upload_ids: string[];
+        };
+        /**
          * NewSubmissionBody
          * @description ``POST .../milestones/{milestone_id}/submissions``.
          */
@@ -5262,11 +5587,11 @@ export interface components {
          * @description The kind of page a notification opens. The frontend maps it to a route.
          * @enum {string}
          */
-        NotificationLinkKind: "match" | "proposal" | "agreement" | "exchange";
+        NotificationLinkKind: "match" | "proposal" | "agreement" | "exchange" | "conversation";
         /** NotificationListResponse */
         NotificationListResponse: {
             /** Items */
-            items: (components["schemas"]["SystemTestNotification"] | components["schemas"]["MatchNotification"] | components["schemas"]["ProposalNotification"] | components["schemas"]["AgreementNotification"] | components["schemas"]["ExchangeNotification"] | components["schemas"]["CancellationNoticeNotification"] | components["schemas"]["MilestoneNotification"] | components["schemas"]["MilestoneSubmittedNotification"] | components["schemas"]["MilestoneReminderNotification"])[];
+            items: (components["schemas"]["SystemTestNotification"] | components["schemas"]["MatchNotification"] | components["schemas"]["ProposalNotification"] | components["schemas"]["AgreementNotification"] | components["schemas"]["ExchangeNotification"] | components["schemas"]["CancellationNoticeNotification"] | components["schemas"]["MilestoneNotification"] | components["schemas"]["MilestoneSubmittedNotification"] | components["schemas"]["MilestoneReminderNotification"] | components["schemas"]["MessageNotification"])[];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -6374,13 +6699,20 @@ export interface components {
             /** By Business */
             by_business: components["schemas"]["BusinessUnreadCount"][];
         };
+        /** UnreadMessagesResponse */
+        UnreadMessagesResponse: {
+            /** Messages */
+            messages: number;
+            /** Conversations */
+            conversations: number;
+        };
         /**
          * UploadCategory
          * @description What an upload is for. Each category has its own size and type limits
          *     (``src/services/uploads.py``).
          * @enum {string}
          */
-        UploadCategory: "logo" | "cover" | "portfolio" | "exchange_delivery";
+        UploadCategory: "logo" | "cover" | "portfolio" | "exchange_delivery" | "message_attachment";
         /**
          * UploadResponse
          * @description An upload's metadata and a time-limited URL to read the file.
@@ -7152,7 +7484,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SystemTestNotification"] | components["schemas"]["MatchNotification"] | components["schemas"]["ProposalNotification"] | components["schemas"]["AgreementNotification"] | components["schemas"]["ExchangeNotification"] | components["schemas"]["CancellationNoticeNotification"] | components["schemas"]["MilestoneNotification"] | components["schemas"]["MilestoneSubmittedNotification"] | components["schemas"]["MilestoneReminderNotification"];
+                    "application/json": components["schemas"]["SystemTestNotification"] | components["schemas"]["MatchNotification"] | components["schemas"]["ProposalNotification"] | components["schemas"]["AgreementNotification"] | components["schemas"]["ExchangeNotification"] | components["schemas"]["CancellationNoticeNotification"] | components["schemas"]["MilestoneNotification"] | components["schemas"]["MilestoneSubmittedNotification"] | components["schemas"]["MilestoneReminderNotification"] | components["schemas"]["MessageNotification"];
                 };
             };
             /** @description `unauthorized` or `access_token_expired` */
@@ -14148,6 +14480,398 @@ export interface operations {
             };
             /** @description `invalid_dispute_status`: closed (`dispute_closed`) or already answered (`already_responded`) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_api_v1_businesses__business_id__conversations_get: {
+        parameters: {
+            query?: {
+                match_id?: string | null;
+                /** @description Part of the other business's name */
+                search?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationListResponse"];
+                };
+            };
+            /** @description `invalid_cursor` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no such business or conversation, the caller is not a member, or the business is not part of the conversation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_unread_messages_api_v1_businesses__business_id__conversations_unread_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadMessagesResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no such business or conversation, the caller is not a member, or the business is not part of the conversation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversation_api_v1_businesses__business_id__conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no such business or conversation, the caller is not a member, or the business is not part of the conversation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_messages_api_v1_businesses__business_id__conversations__conversation_id__messages_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                conversation_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageListResponse"];
+                };
+            };
+            /** @description `invalid_cursor` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no such business or conversation, the caller is not a member, or the business is not part of the conversation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_message_api_v1_businesses__business_id__conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMessageBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no such business or conversation, the caller is not a member, or the business is not part of the conversation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `conversation_closed` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `validation_error` or `invalid_upload` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mark_conversation_read_api_v1_businesses__business_id__conversations__conversation_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkReadBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no such business or conversation, the caller is not a member, or the business is not part of the conversation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_message_attachment_api_v1_businesses__business_id__conversations__conversation_id__messages__message_id__attachments__upload_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                message_id: string;
+                upload_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageAttachmentUrlResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no such business or conversation, the caller is not a member, or the business is not part of the conversation */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -30,7 +30,10 @@ export const paths = {
   /** The active business's exchanges, and one exchange with its milestones. */
   exchanges: '/exchanges',
   exchange: (id: string) => `/exchanges/${id}`,
+  /** The active business's conversations, one of them, and the one of a match. */
   messages: '/messages',
+  conversation: (id: string) => `/messages/${id}`,
+  messagesForMatch: (matchId: string) => `/messages?match=${matchId}`,
   /** Every notification, across the user's businesses. */
   notifications: '/notifications',
   /** The user's email switch per kind of notification. */
@@ -61,6 +64,9 @@ export const adminBusinessPattern = '/admin/businesses/:businessId'
 export const adminMatchPattern = '/admin/matches/:matchId'
 
 export const adminDisputePattern = '/admin/disputes/:disputeId'
+
+/** One route, so opening a conversation keeps the list. */
+export const messagesPattern = '/messages/:conversationId?'
 
 export const matchPattern = '/matches/:matchId'
 

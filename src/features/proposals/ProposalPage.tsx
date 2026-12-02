@@ -3,6 +3,7 @@ import { ArrowLeft, Check, FilePen, Lock, Repeat2, ScrollText, Undo2, X } from '
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { paths } from '../../app/router/paths'
+import { MessageLink } from '../messages/MessageLink'
 import { ErrorState, LoadingState, showErrorToast, showToast } from '../../components/feedback'
 import { toApiError, type ApiError } from '../../lib/api/errors'
 import { updateBusinessRole } from '../../lib/businesses/activeBusiness'
@@ -228,6 +229,7 @@ function ProposalView({ proposalId }: { proposalId: string }) {
           <div className="match-card-pills">
             <span className={`match-pill proposal-pill-${proposal.status}`}>{proposalStatusLabel(proposal)}</span>
           </div>
+          <MessageLink matchId={proposal.match_id} name={other.display_name} />
         </div>
       </div>
       {notice && <p className="match-notice match-notice-error" role="alert">{notice}</p>}
