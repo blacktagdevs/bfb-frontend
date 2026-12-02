@@ -2,7 +2,7 @@
 
 Built work that is waiting on Jamar's sign-off. Each item is already in the app with the default described here, so nothing is blocked. To review an item, run the app locally and open the route listed. Tick the box when it is approved, or write the change you want under the item and an agent will pick it up.
 
-Last updated: 17 November 2026 (FE-6.6, exchange follow-ups).
+Last updated: 1 December 2026 (start of Phase 7).
 
 ## Design sign-offs
 
@@ -258,11 +258,28 @@ From the Phase 6 breakdown. They follow the draft Exchange Terms, so a lawyer's 
 | 214 | Where cancelling and reporting live | In a side card, "If something goes wrong", not next to the milestones: both are rare, and keeping them out of the work area avoids them being pressed by mistake. The notice and open dispute themselves go in the banner slot at the top, above completion, since both change what can happen next | |
 | 218 | A notice to cancel ended by completion | Confirming completion while a notice is pending ends the notice (`superseded`, API-6.6). The completed exchange shows no notice panel; History reads "Exchange completed: both businesses confirmed, which ended the notice to cancel". No other screen labels notice statuses (the admin dispute page only shows a pending notice), so no `superseded` label is needed elsewhere | |
 
+## Phase 7 defaults
+
+From the Phase 7 breakdown. Each is built as described unless changed here.
+
+| # | Decision | Default | Approved |
+|---|---|---|---|
+| 220 | Who is notified | Members of the business that has to act or is affected, never the business that acted. Decisions with contractual weight (review a delivery, confirm completion, a notice to cancel, a dispute) go to owners and administrators; deliveries, messages and everything informational go to every member | |
+| 221 | Email | Every notification is in-app; email is on by default for each category (matches, proposals, agreements, exchanges, messages, reviews) and can be turned off per category. Account and security emails (verification, reset, invitations) can't be turned off. Until a provider is chosen (row 37) emails are only logged | |
+| 222 | Message emails | At most one email per conversation per hour while it has unread messages for you | |
+| 223 | Conversations | One per match, starting when both businesses accept it and carrying on through the proposal and exchange that come from it. Closed for new messages once the match is declined or expired, or 90 days after the exchange ends | |
+| 224 | Staff and messages | Staff can't read conversations. Dispute evidence is what the businesses put in the dispute. Revisit in Phase 8 if support needs it | |
+| 225 | Realtime | Server-Sent Events checked every 3 seconds; if the stream can't connect, counts refresh every 60 seconds and on returning to the tab | |
+| 226 | Reviews | One per business per completed exchange, within 30 days of completion: 1 to 5 stars and a required comment. Hidden until both businesses review or the 30 days end, then published together and not editable. Cancelled exchanges can't be reviewed. Only owners and administrators write them | |
+| 227 | Notification history | Read notifications older than 90 days are deleted; delivery records are kept 180 days | |
+| 228 | Admin tools | The roadmap's Phase 7 admin tools (search, suspension, impersonation, notification delivery inspection) move to Phase 8 with the rest of the admin work | |
+| 229 | Installable app and push | Proposed, not started: an installable web app (PWA) with push notifications (API-7.8, FE-7.8). Needs Jamar's go-ahead and approval of two new dependencies (`vite-plugin-pwa`, `pywebpush`) | |
+
 ## Before staging
 
 | # | Item | Status |
 |---|---|---|
-| 37 | Email provider: Resend, Postmark or SendGrid. Needed for real verification, invite and reset emails | Not chosen |
+| 37 | Email provider: Resend, Postmark or SendGrid. Needed for real verification, invite and reset emails, and Phase 7 notification emails (API-7.9) | Not chosen |
 | 38 | Google Cloud Storage bucket and permissions, following `bfb-api/docs/UPLOADS.md` | Not set up |
 | 39 | Staging and production refuse to start with local-disk storage? | Not decided |
 | 40 | Rate limiting on login, registration and email requests | Planned for Phase 8 |
