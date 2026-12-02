@@ -1,4 +1,4 @@
-import { Check, ChevronsUpDown, Plus } from 'lucide-react'
+import { Check, ChevronsUpDown, Plus, Settings } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
 import { paths } from '../../app/router/paths'
@@ -58,10 +58,10 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
     onNavigate?.()
   }
 
-  const createAnother = () => {
+  const leaveTo = (path: string) => {
     close(false)
     onNavigate?.()
-    go(paths.createBusiness)
+    go(path)
   }
 
   return (
@@ -109,9 +109,13 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
             )
           })}
           <div className="business-menu-divider" role="separator" />
-          <button type="button" role="menuitem" tabIndex={-1} className="business-menu-item business-menu-create" onClick={createAnother}>
+          <button type="button" role="menuitem" tabIndex={-1} className="business-menu-item business-menu-create" onClick={() => leaveTo(paths.createBusiness)}>
             <span className="business-menu-create-icon" aria-hidden="true"><Plus size={15} /></span>
             Create another business
+          </button>
+          <button type="button" role="menuitem" tabIndex={-1} className="business-menu-item business-menu-create" onClick={() => leaveTo(paths.notificationSettings)}>
+            <span className="business-menu-create-icon" aria-hidden="true"><Settings size={15} /></span>
+            Notification settings
           </button>
         </div>
       ) : null}

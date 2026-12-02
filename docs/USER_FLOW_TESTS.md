@@ -369,6 +369,17 @@ Use two businesses with an active exchange, and a user who also belongs to a sec
 | 19.9 | Stop the API, open the panel and `/notifications` | An error with a retry; the count keeps its last value | [ ] |
 | 19.10 | Repeat 19.1, 19.2 and 19.8 by keyboard and at phone width (about 390 px) | Escape closes the panel and focus returns to the bell; no sideways scrolling | [ ] |
 
+## 20. Notification settings
+
+| # | Steps | Expected | Pass |
+|---|---|---|---|
+| 20.1 | Open the bell and press the gear; then open the business menu in the sidebar and choose "Notification settings" | Both open `/settings/notifications`: six switches, all on for a new account, and the note on what can't be turned off | [ ] |
+| 20.2 | Turn Exchanges off and reload | Toast "Exchanges emails are off."; still off after the reload | [ ] |
+| 20.3 | As the other business submit a milestone, then run `python -m src.jobs.notification_outbox` in bfb-api | The bell shows it; no `email.console` line for you | [ ] |
+| 20.4 | Turn it back on and repeat 20.3 with another step | The bell shows it and the email is logged | [ ] |
+| 20.5 | Stop the API and press a switch, then reload | The switch goes back with a red toast; after the reload, an error with a retry | [ ] |
+| 20.6 | Repeat 20.1 and 20.2 by keyboard and at phone width (about 390 px) | Space and Enter toggle; no sideways scrolling | [ ] |
+
 ## Known gaps (not failures)
 
 - Messages, the landing page, the dashboard's "Recommended for you", activity and its other stats still use demo data until their phases. Exchanges are real, from delivery and review to completion, cancellation and disputes. Notification emails are covered by the next point.

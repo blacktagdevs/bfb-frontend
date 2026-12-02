@@ -25,6 +25,7 @@ const cases: Array<{ path: string; heading: RegExp; shell: boolean }> = [
   { path: '/exchanges', heading: /Keep every trade moving/, shell: true },
   { path: '/messages', heading: /Business conversations/, shell: true },
   { path: '/notifications', heading: /What needs you, and what changed/, shell: true },
+  { path: '/settings/notifications', heading: /Choose what we email you/, shell: true },
   { path: '/profile', heading: /Show partners what makes you valuable/, shell: true },
   { path: '/listings', heading: /Manage what you trade/, shell: true },
   { path: '/not-a-page', heading: /Exchange what your business does best/, shell: false },

@@ -6,6 +6,9 @@
 .notification-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; width: 380px; max-height: min(560px, calc(100vh - 100px)); display: flex; flex-direction: column; background: white; border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: 0 18px 45px rgba(var(--navy-rgb), .12); outline: none; }
 .notification-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .notification-panel-head h2 { margin: 0; font-size: var(--text-xl); }
+.notification-panel-tools { display: flex; align-items: center; gap: 8px; }
+.notification-settings-link { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--muted); }
+.notification-settings-link:hover { background: var(--surface-muted); color: var(--navy); }
 .notification-mark-all { border: 0; background: transparent; padding: 4px; color: var(--blue); font-size: var(--text-md); font-weight: 700; }
 .notification-mark-all:disabled { opacity: .5; cursor: progress; }
 .notification-panel-body { overflow-y: auto; flex: 1; }
