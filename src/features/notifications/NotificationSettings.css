@@ -1,0 +1,16 @@
+/* `/settings/notifications`: one email switch per category. */
+.notification-settings { max-width: 720px; background: white; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.notification-settings ul { list-style: none; margin: 0; padding: 0; }
+.notification-settings li { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 18px; border-bottom: 1px solid var(--border); }
+.notification-settings-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; color: var(--slate); font-size: var(--text-base); line-height: 1.45; }
+.notification-settings-text strong { color: var(--navy); font-size: var(--text-lg); }
+.notification-switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; padding: 0; border: 0; border-radius: 12px; background: var(--muted); transition: background .15s; }
+.notification-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--radius-round); background: white; transition: transform .15s; }
+.notification-switch[aria-checked='true'] { background: var(--blue); }
+.notification-switch[aria-checked='true']::after { transform: translateX(18px); }
+.notification-switch[aria-disabled='true'] { cursor: progress; }
+.notification-settings-note { margin: 0; padding: 16px 18px; color: var(--muted); font-size: var(--text-base); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-switch, .notification-switch::after { transition: none; }
+}

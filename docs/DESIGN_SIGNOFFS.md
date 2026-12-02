@@ -292,6 +292,18 @@ Built as described unless changed here. None of it is approved yet.
 | 238 | Count failures | Silent: the last known count stays and the next refresh is a minute away (or on returning to the tab) | |
 | 239 | Conversation and profile links | The API has no such links yet (messages and reviews are later packages), so nothing leads there until FE-7.3 and FE-7.6 add them | |
 
+## Notification settings (FE-7.2)
+
+Built as described unless changed here. None of it is approved yet.
+
+| # | Decision | Default | Approved |
+|---|---|---|---|
+| 240 | Layout | `/settings/notifications`: one card, up to 720 px wide, a row per category with its name, one line on what it covers and a switch (blue on, grey off) | |
+| 241 | Saving | Saved on change with a toast ("Matches emails are off."). One save at a time: presses during a save are ignored, because a save replaces every switch. A failed save puts the switch back and shows a red toast | |
+| 242 | Where it is linked | A gear in the notification panel's header, and "Notification settings" in the account menu (the business switcher), under "Create another business". Not in the sidebar | |
+| 243 | Whose settings | The user's own, for every business they belong to. The page says so | |
+| 244 | Messages and Reviews switches | Shown and saved now, though nothing sends those emails until messages and reviews are built | |
+
 ## Before staging
 
 | # | Item | Status |

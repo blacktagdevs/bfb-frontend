@@ -33,6 +33,8 @@ export const paths = {
   messages: '/messages',
   /** Every notification, across the user's businesses. */
   notifications: '/notifications',
+  /** The user's email switch per kind of notification. */
+  notificationSettings: '/settings/notifications',
   profile: '/profile',
   /** The profile's "Legal details for agreements" section, brought into view. */
   profileLegalDetails: '/profile?section=legal-details',

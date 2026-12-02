@@ -1,4 +1,4 @@
-import { Bell } from 'lucide-react'
+import { Bell, Settings } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -100,7 +100,10 @@ function NotificationPanel({ id, businessId, unread, elsewhere, close }: { id: s
     <div className="notification-panel" id={id} role="dialog" aria-label="Notifications" tabIndex={-1} ref={panelRef}>
       <div className="notification-panel-head">
         <h2>Notifications</h2>
-        {canMark && <button type="button" className="notification-mark-all" onClick={() => void markAll()} disabled={marking}>Mark all as read</button>}
+        <div className="notification-panel-tools">
+          {canMark && <button type="button" className="notification-mark-all" onClick={() => void markAll()} disabled={marking}>Mark all as read</button>}
+          <Link className="notification-settings-link" to={paths.notificationSettings} aria-label="Notification settings" title="Notification settings" onClick={close}><Settings size={16} aria-hidden="true" /></Link>
+        </div>
       </div>
       <div className="notification-panel-body">
         {state.kind === 'loading' ? (
