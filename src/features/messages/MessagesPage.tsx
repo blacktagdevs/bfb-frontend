@@ -136,7 +136,7 @@ export function MessagesPage() {
                       <BusinessLogo business={item.other_business} size="small" />
                       <span>
                         <strong>{item.other_business.display_name}</strong>
-                        <small>{previewText(item.last_message, userId)}</small>
+                        <small>{previewText(item.last_message, userId, { businessId: business.id, otherName: item.other_business.display_name })}</small>
                         <i>{CONTEXT_LABELS[item.context.kind]}</i>
                       </span>
                       <span className="conversation-meta">

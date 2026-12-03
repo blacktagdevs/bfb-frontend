@@ -1,6 +1,7 @@
 import { paths } from '../../app/router/paths'
 import { formatMatchDate } from '../matching/matchInboxDisplay'
 import type { ClosedReason, ContextKind, Conversation, Message } from './messagesApi'
+import { systemLine, type Viewpoint } from './systemMessages'
 
 export const CONTEXT_LABELS: Record<ContextKind, string> = { match: 'Match', proposal: 'Proposal', exchange: 'Exchange' }
 
@@ -36,9 +37,10 @@ export function listTime(value: string, now = new Date()): string {
   return daysAgo(value, now) === 0 ? messageTime(value) : dayLabel(value, now)
 }
 
-/** The list's line: what was said last, with "You:" for the user's own. */
-export function previewText(message: Message | null, userId: string | null): string {
+/** The list's line: what was said last, with "You:" for the user's own, or the step. */
+export function previewText(message: Message | null, userId: string | null, viewpoint: Viewpoint): string {
   if (!message) return 'No messages yet'
+  if (message.system) return systemLine(message.system, viewpoint)
   const files = message.attachments.length
   const text = message.body || (files === 1 ? 'Sent a file' : `Sent ${files} files`)
   return message.sender_user_id !== null && message.sender_user_id === userId ? `You: ${text}` : text

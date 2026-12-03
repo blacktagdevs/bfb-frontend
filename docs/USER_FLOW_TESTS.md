@@ -400,6 +400,10 @@ Use two businesses that both accepted a match, with a window for each.
 | 21.12 | Open a conversation whose match was declined or expired | Read-only, with a line saying why | [ ] |
 | 21.13 | Open a conversation's address while acting for another business | "We couldn't find this conversation", naming the active business | [ ] |
 | 21.14 | Repeat 21.2 to 21.6 by keyboard and at phone width (about 390 px) | The list or the thread, with a back arrow; no sideways scrolling | [ ] |
+| 21.15 | As A send a proposal, then open the conversation as A and as B | A card: "You sent a proposal (version 1)." for A, "<A> sent a proposal (version 1)." for B, with "Open proposal"; neither count goes up | [ ] |
+| 21.16 | Accept it, sign the agreement, then submit and accept a milestone | A card for each: accepted, the exchange active, the delivery, the acceptance, each with "Open exchange" | [ ] |
+| 21.17 | Decline a proposal, or respond to a dispute | No card (the bell still has it) | [ ] |
+| 21.18 | Look at the conversation list after a step | The row shows the step's line and moves to the top | [ ] |
 
 ## Known gaps (not failures)
 

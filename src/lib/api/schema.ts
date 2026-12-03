@@ -5205,6 +5205,7 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            system?: components["schemas"]["SystemMessage"] | null;
         };
         /** MilestoneData */
         MilestoneData: {
@@ -6594,6 +6595,32 @@ export interface components {
             decision?: components["schemas"]["DecisionResponse"] | null;
             reminder?: components["schemas"]["ReminderResponse"] | null;
         };
+        /** SystemMessage */
+        SystemMessage: {
+            type: components["schemas"]["SystemMessageType"];
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            link: components["schemas"]["SystemMessageLink"];
+            /** Actor Business Id */
+            actor_business_id: string | null;
+        };
+        /** SystemMessageLink */
+        SystemMessageLink: {
+            kind: components["schemas"]["NotificationLinkKind"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /**
+         * SystemMessageType
+         * @description The steps that are posted: each is the notification type of the same step.
+         * @enum {string}
+         */
+        SystemMessageType: "proposal.received" | "proposal.countered" | "proposal.accepted" | "exchange.activated" | "milestone.submitted" | "milestone.changes_requested" | "milestone.accepted" | "exchange.completion_requested" | "exchange.completed" | "exchange.cancellation_noticed" | "exchange.cancelled" | "dispute.opened" | "dispute.closed";
         /**
          * SystemTestData
          * @description Internal, see ``NotificationType.SYSTEM_TEST``. Takes any extra fields.
