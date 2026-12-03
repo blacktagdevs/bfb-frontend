@@ -9,7 +9,8 @@ import { useSessionStore } from '../../stores/session'
 import { apiErrorBody, mockApi, type MockReply, type MockRequest } from '../../test/mockApi'
 import { acceptedMatch, EXCHANGE_ID, MATCH_ID, PROPOSAL_ID, proposalServer } from '../../test/proposalServer'
 import { dayLabel, previewText } from './messageDisplay'
-import type { Conversation, Message } from './messagesApi'
+import { systemLine } from './systemMessages'
+import type { Conversation, Message, SystemMessageType } from './messagesApi'
 
 const LIST = '/businesses/business-1/conversations'
 const THREAD = `${LIST}/c-1`
@@ -354,10 +355,84 @@ describe('links to a conversation', () => {
 describe('message display', () => {
   it('names days and previews', () => {
     const now = new Date(2026, 11, 2, 12)
+    const view = { businessId: 'business-1', otherName: 'Northside Studio' }
     expect(dayLabel(new Date(2026, 11, 2, 0, 5).toISOString(), now)).toBe('Today')
     expect(dayLabel(new Date(2026, 11, 1, 23, 55).toISOString(), now)).toBe('Yesterday')
-    expect(previewText(mine(1, { body: 'Hi' }), 'user-1')).toBe('You: Hi')
+    expect(previewText(mine(1, { body: 'Hi' }), 'user-1', view)).toBe('You: Hi')
     const file = { upload_id: 'u', original_filename: 'a.pdf', content_type: 'application/pdf', size_bytes: 1 }
-    expect(previewText(message(1, { body: '', attachments: [file, file] }), 'user-1')).toBe('Sent 2 files')
+    expect(previewText(message(1, { body: '', attachments: [file, file] }), 'user-1', view)).toBe('Sent 2 files')
+  })
+})
+
+function step(number: number, type: string, data: Record<string, unknown>, actor: string | null, link = { kind: 'exchange', id: EXCHANGE_ID }): Message {
+  return message(number, { kind: 'system', sender_user_id: null, sender_name: null, sender_business_id: null, body: '', system: { type, data, link, actor_business_id: actor } as Message['system'] })
+}
+
+const proposalLink = { kind: 'proposal', id: PROPOSAL_ID }
+const titled = { exchange_id: EXCHANGE_ID, milestone_id: 'ms-1', milestone_title: 'Logo concepts' }
+
+/** Every type the API lists, as the other business (business-2) took it, and as this one did. */
+const STEPS: Record<SystemMessageType, { data: Record<string, unknown>; link?: typeof proposalLink; theirs: string; ours: string }> = {
+  'proposal.received': { data: { proposal_id: PROPOSAL_ID, version_number: 1 }, link: proposalLink, theirs: 'Northside Studio sent a proposal (version 1).', ours: 'You sent a proposal (version 1).' },
+  'proposal.countered': { data: { proposal_id: PROPOSAL_ID, version_number: 2 }, link: proposalLink, theirs: 'Northside Studio sent a counteroffer (version 2).', ours: 'You sent a counteroffer (version 2).' },
+  'proposal.accepted': { data: { proposal_id: PROPOSAL_ID, version_number: 2 }, link: proposalLink, theirs: 'Northside Studio accepted the proposal (version 2).', ours: 'You accepted the proposal (version 2).' },
+  'exchange.activated': { data: { exchange_id: EXCHANGE_ID }, theirs: 'Both businesses signed the agreement. The exchange is active.', ours: 'Both businesses signed the agreement. The exchange is active.' },
+  'milestone.submitted': { data: { ...titled, review_due_at: '2026-12-08T12:00:00Z' }, theirs: 'Northside Studio submitted a delivery for “Logo concepts”.', ours: 'You submitted a delivery for “Logo concepts”.' },
+  'milestone.changes_requested': { data: titled, theirs: 'Northside Studio asked for changes to “Logo concepts”.', ours: 'You asked for changes to “Logo concepts”.' },
+  'milestone.accepted': { data: titled, theirs: 'Northside Studio accepted “Logo concepts”.', ours: 'You accepted “Logo concepts”.' },
+  'exchange.completion_requested': { data: { exchange_id: EXCHANGE_ID }, theirs: 'Northside Studio marked the exchange complete.', ours: 'You marked the exchange complete.' },
+  'exchange.completed': { data: { exchange_id: EXCHANGE_ID }, theirs: 'Both businesses confirmed. The exchange is complete.', ours: 'Both businesses confirmed. The exchange is complete.' },
+  'exchange.cancellation_noticed': { data: { exchange_id: EXCHANGE_ID, effective_at: '2027-02-01T12:00:00Z' }, theirs: 'Northside Studio gave notice to cancel the exchange. It ends on 1 Feb 2027.', ours: 'You gave notice to cancel the exchange. It ends on 1 Feb 2027.' },
+  'exchange.cancelled': { data: { exchange_id: EXCHANGE_ID }, theirs: 'The exchange is cancelled.', ours: 'The exchange is cancelled.' },
+  'dispute.opened': { data: { exchange_id: EXCHANGE_ID }, theirs: 'Northside Studio opened a dispute.', ours: 'You opened a dispute.' },
+  'dispute.closed': { data: { exchange_id: EXCHANGE_ID }, theirs: 'BFB staff closed the dispute.', ours: 'BFB staff closed the dispute.' },
+}
+
+describe('system messages', () => {
+  const view = { businessId: 'business-1', otherName: 'Northside Studio' }
+
+  it.each(Object.entries(STEPS))('words %s for both businesses', (type, { data, link, theirs, ours }) => {
+    const system = step(1, type, data, 'business-2', link).system!
+    expect(systemLine(system, view)).toBe(theirs)
+    expect(systemLine({ ...system, actor_business_id: 'business-1' }, view)).toBe(ours)
+  })
+
+  it('names BFB when no business took the step, and words unknown types and missing facts generically', () => {
+    expect(systemLine(step(1, 'dispute.opened', {}, null).system!, view)).toBe('BFB opened a dispute.')
+    expect(systemLine(step(1, 'review.published', {}, 'business-2').system!, view)).toBe('There’s an update.')
+    expect(systemLine(step(1, 'milestone.accepted', {}, 'business-2').system!, view)).toBe('Northside Studio accepted “a milestone”.')
+    expect(systemLine(step(1, 'exchange.cancellation_noticed', { effective_at: 'soon' }, 'business-2').system!, view)).toBe('Northside Studio gave notice to cancel the exchange.')
+  })
+
+  it('shows steps as cards with links, between people’s messages, without marking them read', async () => {
+    start({
+      conversations: [conversation({ unread: 0, last_message: step(3, 'milestone.accepted', titled, 'business-1') })],
+      messages: [
+        step(1, 'proposal.received', { proposal_id: PROPOSAL_ID, version_number: 1 }, 'business-2', proposalLink),
+        message(2, { body: 'Sent you the proposal.' }),
+        step(3, 'milestone.accepted', titled, 'business-1'),
+        step(4, 'review.published', {}, null, { kind: 'review', id: 'r-1' }),
+      ],
+    })
+    renderAt('/messages/c-1')
+    const open = await thread()
+    const cards = within(open).getAllByRole('note', { name: 'Update' })
+    expect(cards.map((card) => card.querySelector('p')!.textContent)).toEqual(['Northside Studio sent a proposal (version 1).', 'You accepted “Logo concepts”.', 'There’s an update.'])
+    expect(within(cards[0]).getByRole('link', { name: 'Open proposal' })).toHaveAttribute('href', `/proposals/${PROPOSAL_ID}`)
+    expect(within(cards[1]).getByRole('link', { name: 'Open exchange' })).toHaveAttribute('href', `/exchanges/${EXCHANGE_ID}`)
+    expect(within(cards[2]).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(open).getByText('Sent you the proposal.').closest('.message')).toHaveClass('incoming')
+    expect(within(await list()).getByRole('link', { name: /Northside Studio/ })).toHaveTextContent('You accepted “Logo concepts”.')
+    // The newest message from people is read; the steps after it never count.
+    await waitFor(() => expect(api!.calls('post', `${THREAD}/read`)).toHaveLength(1))
+    expect(JSON.parse(api!.calls('post', `${THREAD}/read`)[0][0].data as string)).toEqual({ message_id: 'm-4' })
+  })
+
+  it('does not mark a thread of steps only as read', async () => {
+    start({ conversations: [conversation({ unread: 0 })], messages: [step(1, 'exchange.activated', { exchange_id: EXCHANGE_ID }, null)] })
+    renderAt('/messages/c-1')
+    expect(await within(await thread()).findByText(/The exchange is active/)).toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(api!.calls('post', `${THREAD}/read`)).toHaveLength(0)
   })
 })

@@ -321,6 +321,18 @@ Built as described unless changed here. None of it is approved yet.
 | 253 | "Message <business>" | A small secondary button in the heading of the match (once both accepted), proposal and exchange pages | |
 | 254 | Closed conversations | A line with a lock in place of the composer: the match is no longer active, or the exchange ended more than 90 days ago | |
 
+## System messages (FE-7.4)
+
+Built as described unless changed here. None of it is approved yet.
+
+| # | Decision | Default | Approved |
+|---|---|---|---|
+| 255 | Card | Centred in the thread, up to 460 px: white with a grey border, a blue icon per step, one line, then the time and "Open proposal" or "Open exchange" | |
+| 256 | Wording | "You" for your business, the other business's name for theirs, "BFB" when no business took the step, e.g. "Northside Studio accepted “Logo concepts”." | |
+| 257 | Which steps appear | Sent, countered and accepted proposals; the exchange going active; deliveries, changes asked for and accepted milestones; completion asked for and confirmed; notice to cancel and cancellation; disputes opened and closed. Declines, withdrawals, expiry, reminders, deemed acceptance and dispute responses don't appear (they stay in the bell) | |
+| 258 | In the list | A step that is the newest message shows its line, without "You:" | |
+| 259 | Unknown steps | "There's an update." with the link only when it leads to a page the app knows | |
+
 ## Before staging
 
 | # | Item | Status |

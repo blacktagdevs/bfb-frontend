@@ -7,6 +7,7 @@ type Schemas = components['schemas']
 
 export type Conversation = Schemas['ConversationResponse']
 export type Message = Schemas['MessageResponse']
+export type SystemMessageType = Schemas['SystemMessageType']
 export type MessageAttachment = Schemas['MessageAttachmentResponse']
 export type ClosedReason = Schemas['ClosedReason']
 export type ContextKind = Schemas['ContextKind']

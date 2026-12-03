@@ -9,6 +9,7 @@ import { useSessionStore, type SessionBusiness } from '../../stores/session'
 import { BusinessLogo } from '../businesses/BusinessLogo'
 import { refreshUnread } from '../notifications/unreadNotifications'
 import { MessageComposer, type DraftFile } from './MessageComposer'
+import { SystemMessageCard } from './systemMessages'
 import { CLOSED_TEXT, CONTEXT_LABELS, contextPath, dayLabel, messageTime } from './messageDisplay'
 import { getConversation, getMessageAttachment, listMessages, markConversationRead, sendMessage, type Conversation, type Message, type MessageAttachment } from './messagesApi'
 import { refreshUnreadMessages } from './unreadMessages'
@@ -50,7 +51,8 @@ export function ConversationThread({ business, conversationId, onRead, onSent }:
   /** Mark read up to the newest message shown, if the other business wrote since last time. */
   const markRead = useCallback((shown: Message[]) => {
     const newest = shown.at(-1)
-    const incoming = shown.findLast((message) => message.sender_business_id !== business.id)
+    // System messages are never unread.
+    const incoming = shown.findLast((message) => message.kind === 'text' && message.sender_business_id !== business.id)
     if (!newest || !incoming || incoming.number <= readUpTo.current) return
     readUpTo.current = newest.number
     markConversationRead(business.id, conversationId, newest.id)
@@ -223,7 +225,7 @@ export function ConversationThread({ business, conversationId, onRead, onSent }:
           return (
             <Fragment key={message.id}>
               {(at === 0 || dayLabel(messages[at - 1].created_at) !== day) && <div className="thread-date">{day}</div>}
-              <div className={`message ${mine ? 'outgoing' : 'incoming'}`}>
+              {message.system ? <SystemMessageCard message={message} viewpoint={{ businessId: business.id, otherName: other.display_name }} /> : <div className={`message ${mine ? 'outgoing' : 'incoming'}`}>
                 {message.body && <p>{message.body}</p>}
                 {message.attachments.length > 0 && (
                   <ul className="message-files" aria-label="Files">
@@ -233,7 +235,7 @@ export function ConversationThread({ business, conversationId, onRead, onSent }:
                   </ul>
                 )}
                 <span>{message.sender_user_id !== null && message.sender_user_id === userId ? '' : `${sender} · `}<time dateTime={message.created_at}>{messageTime(message.created_at)}</time></span>
-              </div>
+              </div>}
             </Fragment>
           )
         })}
