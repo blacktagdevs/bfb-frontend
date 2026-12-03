@@ -106,7 +106,7 @@ Recommended order is S0 through S8. The frontend S0 packages need no API work an
 | FE-7.1 | Notification center | FE-1.2, API-7.3 | done |
 | FE-7.2 | Notification settings | FE-7.1, API-7.2 | done |
 | FE-7.3 | Messages from the API | FE-7.1, API-7.4 | done |
-| FE-7.4 | System messages in conversations | FE-7.3, API-7.5 | todo |
+| FE-7.4 | System messages in conversations | FE-7.3, API-7.5 | in progress |
 | FE-7.5 | Realtime updates | FE-7.3, API-7.6 | todo |
 | FE-7.6 | Reviews | FE-6.4, API-7.7 | todo |
 | FE-7.7 | Phone-width pass | FE-7.3 | todo |
