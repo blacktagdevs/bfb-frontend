@@ -405,6 +405,21 @@ Use two businesses that both accepted a match, with a window for each.
 | 21.17 | Decline a proposal, or respond to a dispute | No card (the bell still has it) | [ ] |
 | 21.18 | Look at the conversation list after a step | The row shows the step's line and moves to the top | [ ] |
 
+## 22. Realtime
+
+Use two browsers: A and B are members of the two businesses of an accepted match.
+
+| # | Steps | Expected | Pass |
+|---|---|---|---|
+| 22.1 | A opens the conversation; B sends a message | It appears for A within a few seconds without reloading, and is marked read. B sees it once | [ ] |
+| 22.2 | A is on the dashboard; B sends a message. Then A opens the conversation in a second tab | A's Messages count goes up within a few seconds, then clears in the first tab too | [ ] |
+| 22.3 | B sends A a proposal | A gets the toast "New proposal: <B> sent you a proposal to review." and the bell count goes up. With the bell panel open, it appears at the top | [ ] |
+| 22.4 | B accepts A's proposal | A's bell count goes up, without a toast | [ ] |
+| 22.5 | A scrolls up in a long conversation; B sends a message | A's view doesn't jump; the message is there when A scrolls down | [ ] |
+| 22.6 | A opens two tabs and marks all notifications read in one | The other tab's bell clears within a few seconds | [ ] |
+| 22.7 | Stop the API for a minute, then start it again | Nothing breaks or shows an error; within a minute updates arrive again | [ ] |
+| 22.8 | A switches to another tab for more than 5 minutes while B acts, then comes back | A's counts and open conversation catch up within a few seconds | [ ] |
+
 ## Known gaps (not failures)
 
 - The landing page, the dashboard's "Recommended for you", activity and its other stats still use demo data until their phases. Exchanges are real, from delivery and review to completion, cancellation and disputes. Notification emails are covered by the next point.

@@ -1,9 +1,9 @@
-import { CircleCheck, TriangleAlert, X } from 'lucide-react'
+import { Bell, CircleCheck, TriangleAlert, X } from 'lucide-react'
 
 import { useToastStore } from './toastStore'
 import './feedback.css'
 
-/** Renders success toasts. Mount once near the app root; the live region stays mounted so messages are announced. */
+/** Renders success, error and info toasts. Mount once near the app root; the live region stays mounted so messages are announced. */
 export function Toaster() {
   const toasts = useToastStore((state) => state.toasts)
   const dismissToast = useToastStore((state) => state.dismissToast)
@@ -11,9 +11,11 @@ export function Toaster() {
   return (
     <div className="toast-region" role="status" aria-live="polite">
       {toasts.map((toast) => (
-        <div className={toast.tone === 'error' ? 'toast toast-error' : 'toast'} key={toast.id}>
+        <div className={toast.tone === 'error' || toast.tone === 'info' ? `toast toast-${toast.tone}` : 'toast'} key={toast.id}>
           {toast.tone === 'error' ? (
             <TriangleAlert className="toast-icon" size={18} aria-hidden="true" />
+          ) : toast.tone === 'info' ? (
+            <Bell className="toast-icon" size={18} aria-hidden="true" />
           ) : (
             <CircleCheck className="toast-icon" size={18} aria-hidden="true" />
           )}

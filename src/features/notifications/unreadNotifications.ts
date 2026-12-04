@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
 
+import { useNeedsPolling, useRealtimeEvent } from '../realtime/realtime'
 import { getUnreadCount, type UnreadCount } from './notificationsApi'
 
 /**
- * Unread notifications in total and per business, for the bell. `null` until loaded. A failed
- * refresh keeps the last known count: it is a hint, and the next refresh is a minute away.
+ * Unread notifications in total and per business, for the bell. `null` until loaded. The
+ * realtime stream sends every change; while it is down the count polls. A failed refresh keeps
+ * the last known count: it is a hint.
  */
 interface UnreadState {
   count: UnreadCount | null
@@ -27,26 +29,42 @@ export async function refreshUnread(): Promise<void> {
   }
 }
 
+/** A count the stream sent. It is newer than any refresh still on its way. */
+export function setUnread(count: UnreadCount) {
+  latest += 1
+  useUnreadStore.setState({ count })
+}
+
 export function resetUnread() {
   latest += 1
   useUnreadStore.setState({ count: null })
 }
 
-/** Loads the count for `userId`, then every minute and when the window gets focus. The app
- * shell calls it once. FE-7.5 replaces the polling. */
+/** Loads the count for `userId` and keeps it current: from the realtime stream, or while that
+ * is down, every minute and when the window gets focus. The app shell calls it once. */
 export function useLoadUnread(userId: string | null) {
+  const polling = useNeedsPolling()
   useEffect(() => {
     if (!userId) return
+    void refreshUnread()
+    return () => resetUnread()
+  }, [userId])
+  useEffect(() => {
+    if (!userId || !polling) return
     const refresh = () => void refreshUnread()
-    refresh()
     const timer = setInterval(refresh, UNREAD_REFRESH_MS)
     window.addEventListener('focus', refresh)
     return () => {
       clearInterval(timer)
       window.removeEventListener('focus', refresh)
-      resetUnread()
     }
-  }, [userId])
+  }, [userId, polling])
+  useRealtimeEvent('notifications.unread_count', (count) => {
+    if (userId) setUnread(count)
+  })
+  useRealtimeEvent('resync', () => {
+    if (userId) void refreshUnread()
+  })
 }
 
 /** Unread for `businessId`, and whether other businesses have any. */

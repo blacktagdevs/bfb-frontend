@@ -8,6 +8,7 @@ import { toApiError } from '../../lib/api/errors'
 import { useSessionStore, type SessionBusiness } from '../../stores/session'
 import { BusinessLogo } from '../businesses/BusinessLogo'
 import { refreshUnread } from '../notifications/unreadNotifications'
+import { useRealtimeEvent } from '../realtime/realtime'
 import { MessageComposer, type DraftFile } from './MessageComposer'
 import { SystemMessageCard } from './systemMessages'
 import { CLOSED_TEXT, CONTEXT_LABELS, contextPath, dayLabel, messageTime } from './messageDisplay'
@@ -21,6 +22,9 @@ interface Pending {
   /** Why it was not sent, or `null` while sending. */
   error: string | null
 }
+
+/** How close to the bottom counts as reading the newest messages, in pixels. */
+const NEAR_BOTTOM_PX = 80
 
 /** Messages by number, without repeats. */
 function merge(current: Message[], more: Message[]): Message[] {
@@ -47,6 +51,8 @@ export function ConversationThread({ business, conversationId, onRead, onSent }:
   const messagesRef = useRef<Message[]>([])
   // The thread's height before earlier messages were added above, to keep the reader's place.
   const heightBefore = useRef<number | null>(null)
+  // A message arrived while the reader was scrolled up: leave them where they are.
+  const keepScroll = useRef(false)
 
   /** Mark read up to the newest message shown, if the other business wrote since last time. */
   const markRead = useCallback((shown: Message[]) => {
@@ -98,9 +104,41 @@ export function ConversationThread({ business, conversationId, onRead, onSent }:
     messagesRef.current = messages
     const thread = threadRef.current
     if (!thread) return
-    thread.scrollTop = heightBefore.current === null ? thread.scrollHeight : thread.scrollTop + thread.scrollHeight - heightBefore.current
+    if (!keepScroll.current) thread.scrollTop = heightBefore.current === null ? thread.scrollHeight : thread.scrollTop + thread.scrollHeight - heightBefore.current
     heightBefore.current = null
+    keepScroll.current = false
   }, [messages, pending.length])
+
+  // Messages that arrive on the realtime stream. One that leaves a gap (the stream missed some)
+  // fetches the newest page instead. Your own, sent from this thread, arrive with the send.
+  useRealtimeEvent('message.created', ({ business_id, message }) => {
+    if (business_id !== business.id || message.conversation_id !== conversationId || !conversation) return
+    const shown = messagesRef.current
+    if (shown.some((other) => other.id === message.id)) return
+    if (message.sender_user_id !== null && message.sender_user_id === userId && pending.some((item) => item.error === null)) return
+    const thread = threadRef.current
+    keepScroll.current = thread !== null && thread.scrollHeight - thread.scrollTop - thread.clientHeight > NEAR_BOTTOM_PX
+    const newest = shown.at(-1)?.number ?? 0
+    if (message.number > newest + 1) {
+      void catchUp()
+      return
+    }
+    const next = merge(shown, [message])
+    setMessages(next)
+    if (document.visibilityState === 'visible') markRead(next)
+  })
+  useRealtimeEvent('resync', () => {
+    if (conversation) void catchUp()
+  })
+
+  // Read what arrived while the tab was in the background once it is shown.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') markRead(messagesRef.current)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [markRead])
 
   const loadEarlier = async () => {
     if (!cursor) return

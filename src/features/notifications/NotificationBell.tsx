@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { paths } from '../../app/router/paths'
 import { EmptyState, ErrorState, LoadingState, showErrorToast } from '../../components/feedback'
 import { toApiError } from '../../lib/api/errors'
+import { useRealtimeEvent } from '../realtime/realtime'
 import { useActiveBusiness } from '../../lib/businesses/useActiveBusiness'
 import { NotificationRow } from './NotificationRow'
 import { listNotifications, markAllNotificationsRead, PANEL_SIZE, type Notification } from './notificationsApi'
@@ -64,6 +65,13 @@ function NotificationPanel({ id, businessId, unread, elsewhere, close }: { id: s
   useEffect(() => {
     panelRef.current?.focus()
   }, [])
+
+  // New ones go on top while the panel is open.
+  useRealtimeEvent('notification.created', (notification) => {
+    if (notification.business_id !== businessId) return
+    setState((current) => (current.kind === 'ready' && !current.items.some((item) => item.id === notification.id) ? { kind: 'ready', items: [notification, ...current.items].slice(0, PANEL_SIZE) } : current))
+  })
+  useRealtimeEvent('resync', () => setReloadKey((key) => key + 1))
 
   useEffect(() => {
     let live = true
