@@ -9,14 +9,13 @@ import {
   Plus,
   Send,
   Sparkles,
+  type LucideIcon,
 } from 'lucide-react'
 
 import { Link } from 'react-router-dom'
 
 import { paths } from '../../app/router/paths'
-import { Avatar } from '../../components/ui/Avatar'
 import { useActiveBusiness } from '../../lib/businesses/useActiveBusiness'
-import { businesses } from '../../mocks/businesses'
 import { useSessionStore } from '../../stores/session'
 import type { Business } from '../businesses/profileApi'
 import { canEditProfile } from '../businesses/profileFields'
@@ -26,10 +25,16 @@ import { useBusinessProfile } from '../businesses/useBusinessProfile'
 import { progressText } from '../exchanges/exchangeCopy'
 import { ProgressBar } from '../exchanges/ProgressBar'
 import { useActiveExchanges, useExchangeList, type ActiveExchanges } from '../exchanges/useActiveExchanges'
+import type { Need } from '../listings/listingsApi'
 import { fitBandLabel } from '../matching/fitCopy'
+import { MarketplaceCard } from '../matching/MarketplaceCard'
 import { formatMatchDate } from '../matching/matchInboxDisplay'
 import { useWaitingMatches } from '../matching/waitingMatches'
+import { NotificationRow } from '../notifications/NotificationRow'
+import { useOpenNotification } from '../notifications/useOpenNotification'
 import { resumeStep, SUMMARY_STEP } from '../onboarding/onboardingSteps'
+import { useWaitingProposals } from '../proposals/waitingProposals'
+import { useActiveNeeds, useRecentActivity, useRecommendations, useSavedCount, type Loaded, type Recommendations } from './useDashboardData'
 import './Dashboard.css'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
@@ -40,37 +45,48 @@ interface DashboardProps {
   openMatch: (id: string) => void
   openExchange: (id: string) => void
   goExchanges: () => void
-  openBusiness: (id: number) => void
+  goListings: () => void
   openOnboarding: () => void
   openProfile: () => void
 }
 
+/** Good morning, afternoon or evening, by the user's own clock. */
+function greeting(now: Date): string {
+  const hour = now.getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
+}
+
 /**
- * The user's own business (name, categories, profile status), the matches waiting on it and
- * its active exchanges come from the API. Recommendations, the other stats and activity stay
- * demo content until their phases.
+ * Everything here is the active business's own data: its profile, the matches and proposals
+ * waiting on it, its exchanges, saved businesses, needs from others in its categories, and its
+ * newest notifications. Each section loads, and fails, on its own.
  */
-export function Dashboard({ goMarketplace, goMatches, openMatch, openExchange, goExchanges, openBusiness, openOnboarding, openProfile }: DashboardProps) {
+export function Dashboard({ goMarketplace, goMatches, openMatch, openExchange, goExchanges, goListings, openOnboarding, openProfile }: DashboardProps) {
   const { business } = useBusinessProfile({ fresh: true })
   const activeId = useActiveBusiness().id
   const { count: waiting, first: nextMatch } = useWaitingMatches(activeId)
   const { state: exchanges, retry: retryExchanges } = useActiveExchanges(activeId)
   const { state: completed } = useExchangeList(activeId, 'completed', 1)
+  const proposals = useWaitingProposals(activeId)
+  const saved = useSavedCount(activeId)
+  const needs = useActiveNeeds(activeId)
+  // Wait for the profile, so recommendations are read once, with its categories.
+  const categoryIds = business && business.id === activeId ? business.categories.map((category) => category.id) : null
+  const recommendations = useRecommendations(activeId, categoryIds)
   const firstName = useSessionStore((state) => state.user?.displayName.trim().split(/\s+/)[0]) || 'there'
-  // Needs are listings now (FE-2.4), not profile answers: the need stays demo copy.
-  const primaryNeed = 'marketing support'
-  const primaryOffer = business?.categories[0]?.name ?? 'website design'
 
   return (
     <>
       <section className="dashboard-hero">
         <div className="dashboard-hero-copy">
           <span className="dashboard-date">{dateFormat.format(new Date()).toUpperCase()}</span>
-          <h1>Good evening, {firstName}.<br /><span>Your next growth move is here.</span></h1>
-          <p>We found businesses looking for <strong>{primaryOffer.toLowerCase()}</strong> and offering the <strong>{primaryNeed.toLowerCase()}</strong> your team needs.</p>
+          <h1>{greeting(new Date())}, {firstName}.<br /><span>Your next growth move is here.</span></h1>
+          <HeroLine business={business} needs={needs} />
           <div className="dashboard-hero-actions">
             <button className="button button-primary" onClick={goMatches}>See your matches <ArrowRight size={17} /></button>
-            <button className="button dashboard-ghost-button"><Plus size={16} /> Add what you need</button>
+            <button type="button" className="button dashboard-ghost-button" onClick={goListings}><Plus size={16} aria-hidden="true" /> Add what you need</button>
           </div>
           <ProfileNote business={business} openOnboarding={openOnboarding} openProfile={openProfile} />
         </div>
@@ -99,32 +115,19 @@ export function Dashboard({ goMarketplace, goMatches, openMatch, openExchange, g
         </div>
       </section>
       <div className="stats-grid">
-        {[
-          { label: 'Active exchanges', ...exchangeStat(exchanges), icon: Handshake, tone: 'blue' },
-          { label: 'Incoming proposals', value: '3', meta: '+2 this week', icon: Send, tone: 'purple' },
-          { label: 'Saved businesses', value: '8', meta: 'View your shortlist', icon: Bookmark, tone: 'green' },
-        ].map(({ label, value, meta, icon: Icon, tone }) => (
-          <article className="stat-card" key={label}>
-            <div className={`stat-icon ${tone}`}><Icon size={20} /></div>
-            <div><span>{label}</span><strong>{value}</strong><small>{meta}</small></div>
-            <ArrowUpRight className="stat-arrow" size={18} />
-          </article>
-        ))}
+        <StatCard label="Active exchanges" {...exchangeStat(exchanges)} icon={Handshake} tone="blue" to={paths.exchanges} />
+        <StatCard label="Proposals waiting on you" {...proposalStat(proposals)} icon={Send} tone="purple" to={paths.proposals} />
+        <StatCard label="Saved businesses" {...savedStat(saved)} icon={Bookmark} tone="green" to={paths.saved} />
       </div>
       <section className="dashboard-section">
-        <div className="content-heading"><div><h2>Recommended for you</h2><p>Businesses with needs that match your services.</p></div><button className="link-button" onClick={goMarketplace}>View marketplace <ArrowRight size={16} /></button></div>
-        <div className="recommend-grid">
-          {businesses.slice(0, 3).map((business, index) => (
-            <article className="recommend-card" key={business.id}>
-              <img className="recommend-image" src={business.image} alt="" />
-              <div className="recommend-top"><Avatar business={business} /><span className="match-pill"><Sparkles size={12} /> {index === 0 ? 'Strong fit' : 'Needs align'}</span></div>
-              <h3>{business.name}</h3><p className="business-meta">{business.category} · {business.location}</p>
-              <div className="match-reason"><CircleCheck size={16} /><span>They need <strong>{business.needs[0].toLowerCase()}</strong></span></div>
-              <p>{business.description}</p>
-              <button className="button button-secondary card-button" onClick={() => openBusiness(business.id)}>View business <ArrowRight size={16} /></button>
-            </article>
-          ))}
+        <div className="content-heading">
+          <div>
+            <h2>Recommended for you</h2>
+            <p>{recommendations.kind === 'ready' && !recommendations.value.inCategories ? 'The newest needs on BFB.' : 'Businesses that need what you offer.'}</p>
+          </div>
+          <button className="link-button" onClick={goMarketplace}>View marketplace <ArrowRight size={16} /></button>
         </div>
+        <RecommendationList state={recommendations} goMarketplace={goMarketplace} />
       </section>
       <div className="dashboard-columns">
         <section className="dashboard-panel">
@@ -133,20 +136,86 @@ export function Dashboard({ goMarketplace, goMatches, openMatch, openExchange, g
           <CompletedExchangesLine state={completed} />
         </section>
         <section className="dashboard-panel activity-panel">
-          <div className="content-heading"><div><h2>Recent activity</h2><p>The latest from your network.</p></div></div>
-          {[
-            ['PG', 'Peachtree sent a message', 'About website deliverables', '12m'],
-            ['FF', 'New delivery submitted', 'Product photography package', '2h'],
-            ['CP', 'ClearPath saved your business', 'Your profile is getting noticed', '1d'],
-          ].map(([initials, title, copy, time], index) => (
-            <div className="activity-row" key={title}>
-              <div className="activity-avatar" style={{ background: businesses[index].color, color: businesses[index].accent }}>{initials}</div>
-              <div><strong>{title}</strong><span>{copy}</span></div><small>{time}</small>
-            </div>
-          ))}
+          <div className="content-heading"><div><h2>Recent activity</h2><p>The latest for {business?.display_name ?? 'your business'}.</p></div><Link className="link-button" to={paths.notifications}>See all <ArrowRight size={16} aria-hidden="true" /></Link></div>
+          <RecentActivity businessId={activeId} />
         </section>
       </div>
     </>
+  )
+}
+
+/** One of the three numbers under the hero, linking to its page. */
+function StatCard({ label, value, meta, icon: Icon, tone, to }: { label: string; value: string; meta: string; icon: LucideIcon; tone: string; to: string }) {
+  return (
+    <Link className="stat-card" to={to} aria-label={`${label}: ${value}. ${meta}`}>
+      <div className={`stat-icon ${tone}`}><Icon size={20} aria-hidden="true" /></div>
+      <div><span>{label}</span><strong>{value}</strong><small>{meta}</small></div>
+      <ArrowUpRight className="stat-arrow" size={18} aria-hidden="true" />
+    </Link>
+  )
+}
+
+/** "Proposals waiting on you": the count the sidebar shows. */
+function proposalStat(count: number | null): { value: string; meta: string } {
+  if (count === null) return { value: '–', meta: 'See your proposals' }
+  if (count === 0) return { value: '0', meta: 'Nothing waiting on your answer' }
+  return { value: String(count), meta: count === 1 ? 'Answer it on the Proposals page' : 'Answer them on the Proposals page' }
+}
+
+function savedStat(state: Loaded<number>): { value: string; meta: string } {
+  if (state.kind === 'loading') return { value: '…', meta: 'Loading' }
+  if (state.kind === 'error') return { value: '–', meta: 'Couldn’t load' }
+  if (state.value === 0) return { value: '0', meta: 'Save businesses from the marketplace' }
+  return { value: String(state.value), meta: 'Your team’s shortlist' }
+}
+
+/**
+ * What BFB looks for on the business's behalf: others who need its categories, and who offer
+ * what its newest active need asks for. Without a need, it asks for one.
+ */
+function HeroLine({ business, needs }: { business: Business | null; needs: Loaded<Need[]> }) {
+  const offer = business?.categories[0]?.name.toLowerCase()
+  const need = needs.kind === 'ready' ? needs.value[0] : undefined
+  const offerText = offer ? <>businesses that need <strong>{offer}</strong></> : <>businesses that need what you offer</>
+  if (need) return <p>BFB looks for {offerText} and offer the <strong>{need.category.name.toLowerCase()}</strong> your team needs.</p>
+  if (needs.kind === 'ready') return <p>BFB looks for {offerText}. Add what your team needs to be matched both ways.</p>
+  return <p>BFB looks for {offerText}.</p>
+}
+
+/** Up to three needs from other businesses, as marketplace cards. */
+function RecommendationList({ state, goMarketplace }: { state: Loaded<Recommendations>; goMarketplace: () => void }) {
+  if (state.kind === 'loading') return <p className="dashboard-panel-note">Loading recommendations…</p>
+  if (state.kind === 'error') return <p className="dashboard-panel-note">We couldn’t load recommendations. <button type="button" className="dashboard-profile-action" onClick={goMarketplace}>Browse the marketplace <ArrowRight size={13} aria-hidden="true" /></button></p>
+  if (state.value.items.length === 0) return <p className="dashboard-panel-note">No needs from other businesses yet. New ones show here as businesses join.</p>
+  return (
+    <div className="recommend-grid business-grid">
+      {state.value.items.map((listing) => <MarketplaceCard key={listing.id} listing={listing} />)}
+    </div>
+  )
+}
+
+/** The business's five newest notifications, opened the way the bell opens them. */
+function RecentActivity({ businessId }: { businessId: string | null }) {
+  const { state, retry, markRead } = useRecentActivity(businessId)
+  const open = useOpenNotification()
+  if (state.kind === 'loading') return <p className="dashboard-panel-note">Loading activity…</p>
+  if (state.kind === 'error') {
+    return <p className="dashboard-panel-note" role="alert">We couldn’t load recent activity. <button type="button" className="dashboard-profile-action" onClick={retry}>Try again</button></p>
+  }
+  if (state.value.length === 0) return <p className="dashboard-panel-note">Nothing yet. Matches, proposals, messages and exchange updates show here.</p>
+  return (
+    <ul className="dashboard-activity" aria-label="Recent activity">
+      {state.value.map((notification) => (
+        <NotificationRow
+          key={notification.id}
+          notification={notification}
+          onOpen={(item) => {
+            markRead(item.id)
+            open(item)
+          }}
+        />
+      ))}
+    </ul>
   )
 }
 

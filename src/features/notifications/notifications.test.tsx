@@ -234,7 +234,8 @@ describe('notification bell', () => {
     expect(row).toHaveTextContent('5 min ago')
     expect(row).toHaveTextContent('Unread')
     expect(within(panel).queryByText('New match')).toBeNull()
-    expect(api!.calls('get', '/notifications')[0][0].params).toEqual({ limit: 20, business_id: 'business-1' })
+    // The dashboard's recent activity reads the newest 5 too; the panel reads 20.
+    expect(api!.calls('get', '/notifications').map((call) => call[0].params)).toContainEqual({ limit: 20, business_id: 'business-1' })
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(await bell()).toHaveFocus()

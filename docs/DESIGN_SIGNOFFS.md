@@ -357,6 +357,20 @@ Built as described unless changed here. None of it is approved yet. Checked at 3
 | 278 | Form buttons on a phone | Cancel and the main action stay side by side; a long label such as "Submit delivery" wraps onto two lines | |
 | 279 | Sidebar on narrow screens | Unchanged menu button and slide-in sidebar; its shadow now shows only while it is open | |
 
+## Dashboard from real data (FE-7.9)
+
+Built as described unless changed here. None of it is approved yet. Checked with the demo seed data at 1280 px and 390 px; screenshots in `docs/screenshots/FE-7.9/`.
+
+| # | Decision | Default | Approved |
+|---|---|---|---|
+| 280 | Hero line | "BFB looks for businesses that need <first category> and offer the <category of the newest active need> your team needs." With no active need it asks for one: "Add what your team needs to be matched both ways." | |
+| 281 | Greeting | Good morning before noon, Good afternoon until 6 pm, Good evening after, by the user's clock | |
+| 282 | "Add what you need" | Opens Offers & needs (`/listings`); it doesn't open the new-need form directly | |
+| 283 | Hero photo | Unchanged stock photo, still loaded from Unsplash. Replace with a BFB-owned image before launch? | |
+| 284 | Stat cards | Now links: Active exchanges to Exchanges, "Proposals waiting on you" (renamed from "Incoming proposals", same count as the sidebar) to Proposals, Saved businesses to Saved. No "+2 this week" trend lines | |
+| 285 | Recommended for you | Up to three active needs from other businesses in your categories, one per business, shown as marketplace cards. With none in your categories, the newest needs on BFB, with the subtitle "The newest needs on BFB." Not ranked by fit | |
+| 286 | Recent activity | Your business's five newest notifications, in the bell's row style, updating live; opening one marks it read. "See all" goes to `/notifications` | |
+
 ## Before staging
 
 | # | Item | Status |

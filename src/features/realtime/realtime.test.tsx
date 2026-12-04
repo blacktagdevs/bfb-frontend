@@ -235,6 +235,19 @@ describe('the realtime stream', () => {
     expect(rows).toHaveLength(2)
   })
 
+  it('puts new notifications for the active business at the top of the dashboard’s recent activity', async () => {
+    const state = start()
+    state.notifications = [notification({ id: 'n-old', type: 'proposal.accepted' })]
+    const source = await live()
+    const activity = await screen.findByRole('list', { name: 'Recent activity' })
+    await within(activity).findByText('Proposal accepted')
+    source.send('notification.created', notification({ id: 'n-new', type: 'proposal.countered' }))
+    source.send('notification.created', notification({ id: 'n-other', business_id: 'business-2' }))
+    const rows = within(activity).getAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent('Counteroffer')
+    expect(rows).toHaveLength(2)
+  })
+
   it('does not poll the counts while it is live', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     start()
@@ -265,9 +278,10 @@ describe('the realtime stream', () => {
     expect(second.params.get('last_event_id')).toBe('cursor-7')
 
     second.fail()
-    await act(() => vi.advanceTimersByTimeAsync(RETRY_DELAYS_MS[1] - 1))
+    // Half way, not 1 ms short: shouldAdvanceTime lets real milliseconds into the fake clock.
+    await act(() => vi.advanceTimersByTimeAsync(RETRY_DELAYS_MS[1] / 2))
     expect(FakeEventSource.all).toHaveLength(2)
-    await act(() => vi.advanceTimersByTimeAsync(1))
+    await act(() => vi.advanceTimersByTimeAsync(RETRY_DELAYS_MS[1] / 2))
     await waitFor(() => expect(FakeEventSource.all).toHaveLength(3))
     FakeEventSource.latest.open()
     expect(useRealtimeStore.getState().status).toBe('live')

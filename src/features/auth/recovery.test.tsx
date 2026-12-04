@@ -84,7 +84,7 @@ describe('verification link', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Continue to BFB/ }))
 
-    expect(await heading(/Good evening/)).toBeInTheDocument()
+    expect(await heading(/Good (morning|afternoon|evening)/)).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Verify your email address' })).not.toBeInTheDocument()
   })
 
@@ -184,7 +184,7 @@ describe('resend verification', () => {
     serve(shellServer())
     renderAt('/dashboard')
 
-    expect(await heading(/Good evening/)).toBeInTheDocument()
+    expect(await heading(/Good (morning|afternoon|evening)/)).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Verify your email address' })).not.toBeInTheDocument()
   })
 

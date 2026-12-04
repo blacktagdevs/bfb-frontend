@@ -12,7 +12,7 @@ import { answeredProfile, apiCategories, emptyPortfolio, profileBusiness } from 
 import type { Business } from './profileApi'
 
 const complete = { ...answeredProfile, logo_upload_id: 'logo-1' }
-const dashboardHeading = { level: 1, name: /Good evening/ } as const
+const dashboardHeading = { level: 1, name: /Good (morning|afternoon|evening)/ } as const
 const profileHeading = { level: 1, name: /Show partners what makes you valuable/ } as const
 
 interface ServerOptions {

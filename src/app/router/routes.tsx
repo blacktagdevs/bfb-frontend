@@ -95,7 +95,7 @@ function DashboardRoute() {
       openMatch={(id) => go(paths.match(id))}
       openExchange={(id) => go(paths.exchange(id))}
       goExchanges={() => go(paths.exchanges)}
-      openBusiness={(id) => go(paths.business(id))}
+      goListings={() => go(paths.listings)}
       openOnboarding={() => go(paths.onboarding)}
       openProfile={() => go(paths.profile)}
     />

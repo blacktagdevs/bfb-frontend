@@ -111,6 +111,7 @@ Recommended order is S0 through S8. The frontend S0 packages need no API work an
 | FE-7.6 | Reviews | FE-6.4, API-7.7 | todo |
 | FE-7.7 | Phone-width pass | FE-7.3 | done |
 | FE-7.8 | Installable app and push (proposed) | FE-7.1, API-7.8, go-ahead | blocked |
+| FE-7.9 | Dashboard from real data | FE-7.5 | done |
 
 ## Phase 0: Foundation
 
@@ -623,3 +624,12 @@ Done when:
 ### FE-7.8 Installable app and push (proposed)
 
 Waiting for Jamar's go-ahead. If approved: `vite-plugin-pwa` (new dependency, needs approval) with a manifest, icons from the BFB mark (including a maskable one) and a service worker that caches the app shell only, never API data; "Turn on notifications on this device" in notification settings, which asks permission and registers a push subscription (API-7.8); notification clicks open the target route; on iPhone, a short "Add to Home Screen" guide, since push needs the app installed there.
+
+### FE-7.9 Dashboard from real data
+
+Scope:
+- Replace the prototype's sample content on `/dashboard` (known issue 13) with the active business's own data: the hero line from its categories and active needs, "Add what you need" going to `/listings`, the proposals stat from the proposals waiting on it, the saved stat from its saved businesses, "Recommended for you" from marketplace needs in its categories, and "Recent activity" from its newest notifications, updating live.
+- No API changes. Each section fails quietly on its own and says so, without taking the rest of the page down.
+
+Done when:
+- No dashboard content comes from `src/mocks`, tests cover each section's empty, filled and failed states, and the page is checked against the demo seed data.

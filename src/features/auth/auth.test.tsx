@@ -54,7 +54,7 @@ describe('login', () => {
     type('Password', 'correct horse 1')
     fireEvent.click(screen.getByRole('button', { name: /Log in/ }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: /Good evening/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /Good (morning|afternoon|evening)/ })).toBeInTheDocument()
     expect(JSON.parse(calls('post', '/auth/login')[0][0].data)).toEqual({
       email: 'founder@example.com',
       password: 'correct horse 1',

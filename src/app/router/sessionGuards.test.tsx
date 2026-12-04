@@ -8,7 +8,7 @@ import { ACCESS_TOKEN_KEY, clearStoredSession, REFRESH_TOKEN_KEY } from '../../l
 import { useSessionStore } from '../../stores/session'
 import { apiErrorBody, apiMembership, apiUser, mockApi, tokenBody, type MockHandler, type MockReply } from '../../test/mockApi'
 
-const dashboardHeading = { level: 1, name: /Good evening/ } as const
+const dashboardHeading = { level: 1, name: /Good (morning|afternoon|evening)/ } as const
 
 function renderAt(path: string) {
   return render(

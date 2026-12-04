@@ -112,7 +112,7 @@ function renderAt(path: string) {
 }
 
 const queueHeading = { level: 1, name: 'Businesses waiting for review.' } as const
-const dashboardHeading = { level: 1, name: /Good evening/ } as const
+const dashboardHeading = { level: 1, name: /Good (morning|afternoon|evening)/ } as const
 
 let api: ReturnType<typeof mockApi> | undefined
 
