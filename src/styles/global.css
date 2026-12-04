@@ -97,8 +97,9 @@
 .card-button { font-size: var(--text-md); }
 
 @media (max-width: 850px) {
-  .sidebar { transform: translateX(-100%); transition: .25s ease; box-shadow: 15px 0 50px rgba(var(--navy-rgb), .15); }
-  .sidebar-open { transform: translateX(0); }
+  /* The shadow only while open: a closed sidebar's shadow would show along the left edge. */
+  .sidebar { transform: translateX(-100%); transition: .25s ease; }
+  .sidebar-open { transform: translateX(0); box-shadow: 15px 0 50px rgba(var(--navy-rgb), .15); }
   .sidebar-scrim { display: block; position: fixed; inset: 0; z-index: 35; border: 0; background: rgba(var(--navy-deep-rgb), .45); }
   .app-main { margin-left: 0; }
   .menu-button, .mobile-close { display: grid; }
@@ -115,4 +116,9 @@
   .page-heading { align-items: flex-start; flex-direction: column; gap: 18px; }
   .page-heading h1 { font-size: 26px; }
   .modal-head h2 { font-size: 15px; }
+  /* Phones (FE-7.7): text fields at 16 px so iOS doesn't zoom in on focus, and every button at
+     least 44 px tall. These win over each page's own sizes, hence !important. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), select, textarea { font-size: 16px !important; }
+  .button, .button-small { min-height: 44px !important; }
+  .icon-button { width: 44px; height: 44px; }
 }

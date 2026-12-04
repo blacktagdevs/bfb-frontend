@@ -420,6 +420,18 @@ Use two browsers: A and B are members of the two businesses of an accepted match
 | 22.7 | Stop the API for a minute, then start it again | Nothing breaks or shows an error; within a minute updates arrive again | [ ] |
 | 22.8 | A switches to another tab for more than 5 minutes while B acts, then comes back | A's counts and open conversation catch up within a few seconds | [ ] |
 
+## 23. Phone width
+
+Use a phone, or a browser 390 px wide. Repeat 23.1, 23.3 and 23.5 at 768 px.
+
+| # | Steps | Expected | Pass |
+|---|---|---|---|
+| 23.1 | Open any page; open and close the menu | No sideways scrolling; no shadow along the left edge while the menu is closed | [ ] |
+| 23.2 | Open the bell | The panel covers the screen; × closes it; a notification opens its page | [ ] |
+| 23.3 | Open an exchange | Where it stands and the milestones come first, the status and other panels after them | [ ] |
+| 23.4 | As the delivering business, submit a delivery; as the other, ask for changes, then accept a revision | Each form can be filled and sent with one thumb; tapping a field doesn't zoom the page | [ ] |
+| 23.5 | Open Messages, a conversation, then back | The list, then the conversation full width with a back arrow; typing doesn't zoom | [ ] |
+
 ## Known gaps (not failures)
 
 - The landing page, the dashboard's "Recommended for you", activity and its other stats still use demo data until their phases. Exchanges are real, from delivery and review to completion, cancellation and disputes. Notification emails are covered by the next point.

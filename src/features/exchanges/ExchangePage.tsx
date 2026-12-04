@@ -150,7 +150,7 @@ function ExchangeView({ exchangeId }: { exchangeId: string }) {
           <MessageLink matchId={exchange.match_id} name={other.display_name} />
         </div>
       </div>
-      <div className="match-layout proposal-review-layout">
+      <div className="match-layout proposal-review-layout exchange-layout">
         <div className="match-main">
           {/* Banner slot: a refused action's notice, then cancellation, an open dispute and completion. */}
           {notice && <p className="match-notice match-notice-error exchange-notice" role="alert">{notice}</p>}

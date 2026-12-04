@@ -109,7 +109,7 @@ Recommended order is S0 through S8. The frontend S0 packages need no API work an
 | FE-7.4 | System messages in conversations | FE-7.3, API-7.5 | done |
 | FE-7.5 | Realtime updates | FE-7.3, API-7.6 | done |
 | FE-7.6 | Reviews | FE-6.4, API-7.7 | todo |
-| FE-7.7 | Phone-width pass | FE-7.3 | todo |
+| FE-7.7 | Phone-width pass | FE-7.3 | done |
 | FE-7.8 | Installable app and push (proposed) | FE-7.1, API-7.8, go-ahead | blocked |
 
 ## Phase 0: Foundation

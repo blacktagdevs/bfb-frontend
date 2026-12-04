@@ -217,6 +217,14 @@ describe('notification bell', () => {
     expect(await bell('Notifications, 1 unread')).toBeInTheDocument()
   })
 
+  it('closes with its close button, which a phone needs since the panel covers the screen', async () => {
+    start({ items: [notification()] })
+    renderAt('/dashboard')
+    const panel = await openPanel()
+    fireEvent.click(within(panel).getByRole('button', { name: 'Close notifications' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('lists the latest 20 of the active business and closes with Escape', async () => {
     start({ twoBusinesses: true, items: [notification(), notification({ id: 'n-2', business_id: 'business-2', type: 'match.created', data: match })] })
     renderAt('/dashboard')
