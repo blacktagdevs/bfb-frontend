@@ -38,6 +38,16 @@
 
 .notification-bell .visually-hidden, .notification-row .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+.notification-panel-close { display: none; }
+
+/* On a phone the panel covers the screen, with its own close button. The topbar's backdrop
+   filter makes it the box a fixed panel is placed in, so the size is the screen's, given
+   outright; the topbar starts at the screen's top left on a phone. */
 @media (max-width: 560px) {
-  .notification-panel { position: fixed; top: calc(var(--topbar-height) + 6px); left: 12px; right: 12px; width: auto; }
+  .notification-panel { position: fixed; top: 0; left: 0; right: auto; bottom: auto; z-index: 60; width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+  .notification-panel-head { padding: 10px 12px 10px 16px; }
+  .notification-panel-close { display: grid; }
+  .notification-settings-link { width: 44px; height: 44px; }
+  .notification-mark-all { min-height: 44px; }
+  .notification-panel-foot { padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }

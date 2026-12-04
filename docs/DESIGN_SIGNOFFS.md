@@ -345,6 +345,18 @@ Built as described unless changed here. None of it is approved yet.
 | 263 | Background tabs | After 5 minutes hidden, a tab stops listening. When you come back it catches up on what it missed, or reloads the counts and the open conversation if it was away more than 15 minutes | |
 | 264 | Your other businesses | Their notifications update the dot on the bell, without a toast | |
 
+## Phone-width pass (FE-7.7)
+
+Built as described unless changed here. None of it is approved yet. Checked at 390 px and 768 px.
+
+| # | Decision | Default | Approved |
+|---|---|---|---|
+| 275 | Exchange page on narrow screens | Below 960 px the milestones come first, then the status, "If something goes wrong" and the other business (a proposal keeps its answer and status first). Below 620 px "Accept", "Ask for changes" and "Submit delivery" span the card | |
+| 276 | Notification panel on a phone | Below 560 px it covers the screen, with a close button (×) beside the settings gear; "Mark all as read", the gear and × are 44 px tall | |
+| 277 | Touch and text sizes on a phone | Below 620 px every button is at least 44 px tall and every text field uses 16 px text, so iOS doesn't zoom in when you type | |
+| 278 | Form buttons on a phone | Cancel and the main action stay side by side; a long label such as "Submit delivery" wraps onto two lines | |
+| 279 | Sidebar on narrow screens | Unchanged menu button and slide-in sidebar; its shadow now shows only while it is open | |
+
 ## Before staging
 
 | # | Item | Status |
