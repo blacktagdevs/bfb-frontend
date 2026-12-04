@@ -8,12 +8,14 @@ import { toApiError } from '../../lib/api/errors'
 import { useActiveBusiness } from '../../lib/businesses/useActiveBusiness'
 import { useSessionStore } from '../../stores/session'
 import { BusinessLogo } from '../businesses/BusinessLogo'
+import { useRealtimeEvent } from '../realtime/realtime'
 import { ConversationThread } from './ConversationThread'
 import { CONTEXT_LABELS, listTime, previewText } from './messageDisplay'
 import { listConversations, type Conversation } from './messagesApi'
 import './MessagesPage.css'
 
 const SEARCH_DELAY_MS = 300
+export const LIST_REFRESH_DELAY_MS = 250
 
 type ListState = { kind: 'loading' } | { kind: 'error'; error: unknown } | { kind: 'ready'; items: Conversation[]; nextCursor: string | null; loadingMore: boolean }
 
@@ -68,6 +70,26 @@ export function MessagesPage() {
     latestLoad.current = load
   }, [load])
   const sent = useCallback(() => void latestLoad.current(true), [])
+
+  // The stream says a conversation changed: refresh the list quietly, once for several events.
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (refreshTimer.current) clearTimeout(refreshTimer.current)
+  }, [])
+  const refreshSoon = () => {
+    if (refreshTimer.current) return
+    refreshTimer.current = setTimeout(() => {
+      refreshTimer.current = null
+      void latestLoad.current(true)
+    }, LIST_REFRESH_DELAY_MS)
+  }
+  useRealtimeEvent('message.created', (event) => {
+    if (event.business_id === business.id) refreshSoon()
+  })
+  useRealtimeEvent('conversation.read', (event) => {
+    if (event.business_id === business.id) refreshSoon()
+  })
+  useRealtimeEvent('resync', refreshSoon)
   const read = useCallback((id: string) => {
     setList((shown) => (shown.kind === 'ready' ? { ...shown, items: shown.items.map((item) => (item.id === id ? { ...item, unread: 0 } : item)) } : shown))
   }, [])

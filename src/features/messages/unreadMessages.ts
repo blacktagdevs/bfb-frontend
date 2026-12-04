@@ -1,12 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { create } from 'zustand'
 
 import { UNREAD_REFRESH_MS } from '../notifications/unreadNotifications'
+import { useNeedsPolling, useRealtimeEvent } from '../realtime/realtime'
 import { getUnreadMessages } from './messagesApi'
 
 /**
- * The active business's unread messages, for the sidebar. `null` until loaded. A failed refresh
- * keeps the last known count: it is a hint, and the next refresh is a minute away.
+ * The active business's unread messages, for the sidebar. `null` until loaded. Refreshed when
+ * the realtime stream says a message arrived or was read; while the stream is down, every minute.
+ * A failed refresh keeps the last known count: it is a hint.
  */
 interface UnreadMessagesState {
   businessId: string | null
@@ -33,19 +35,49 @@ export function resetUnreadMessages() {
   useUnreadMessagesStore.setState({ businessId: null, count: null })
 }
 
-/** Loads the count for `businessId`, then every minute and on window focus, until FE-7.5. */
+/** Several stream events in a row cause one refresh. */
+export const STREAM_REFRESH_DELAY_MS = 250
+
+/** Loads the count for `businessId` and keeps it current: after stream events for it, or while
+ * the stream is down, every minute and on window focus. */
 export function useLoadUnreadMessages(businessId: string | null) {
+  const polling = useNeedsPolling()
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
     if (!businessId) return
-    const refresh = () => void refreshUnreadMessages(businessId)
-    refresh()
-    const timer = setInterval(refresh, UNREAD_REFRESH_MS)
-    window.addEventListener('focus', refresh)
+    void refreshUnreadMessages(businessId)
     return () => {
-      clearInterval(timer)
-      window.removeEventListener('focus', refresh)
+      if (timer.current) clearTimeout(timer.current)
+      timer.current = null
     }
   }, [businessId])
+  useEffect(() => {
+    if (!businessId || !polling) return
+    const refresh = () => void refreshUnreadMessages(businessId)
+    const interval = setInterval(refresh, UNREAD_REFRESH_MS)
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [businessId, polling])
+
+  const soon = () => {
+    if (!businessId || timer.current) return
+    timer.current = setTimeout(() => {
+      timer.current = null
+      void refreshUnreadMessages(businessId)
+    }, STREAM_REFRESH_DELAY_MS)
+  }
+  useRealtimeEvent('message.created', (event) => {
+    if (event.business_id === businessId) soon()
+  })
+  useRealtimeEvent('conversation.read', (event) => {
+    if (event.business_id === businessId) soon()
+  })
+  // Messages are not counted on the stream: count again whenever it (re)opens or missed events.
+  useRealtimeEvent('open', soon)
+  useRealtimeEvent('resync', soon)
 }
 
 export function useUnreadMessages(businessId: string | null): number | null {

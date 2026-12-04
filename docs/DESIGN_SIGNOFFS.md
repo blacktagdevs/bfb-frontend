@@ -317,7 +317,7 @@ Built as described unless changed here. None of it is approved yet.
 | 249 | Thread | Your business on the right, with a colleague's name under their messages; the other business on the left with the sender's name. "Today", "Yesterday" or the date between days. The header's button opens the match, proposal or exchange | |
 | 250 | Composer | Files upload as they are chosen (JPEG, PNG, WebP or PDF, 15 MB each) and sit above the text until sent | |
 | 251 | Failed messages | Stay in the thread as "Not sent" with "Try again" and "Discard". They are not kept if you leave the thread; if sending fails after you left, a red toast says so | |
-| 252 | New messages in an open thread | Appear after you send or reopen it. Live updates come with FE-7.5; until then the sidebar count refreshes every minute | |
+| 252 | New messages in an open thread | Appear after you send or reopen it. Since FE-7.5 they appear as they arrive (row 260) | |
 | 253 | "Message <business>" | A small secondary button in the heading of the match (once both accepted), proposal and exchange pages | |
 | 254 | Closed conversations | A line with a lock in place of the composer: the match is no longer active, or the exchange ended more than 90 days ago | |
 
@@ -332,6 +332,18 @@ Built as described unless changed here. None of it is approved yet.
 | 257 | Which steps appear | Sent, countered and accepted proposals; the exchange going active; deliveries, changes asked for and accepted milestones; completion asked for and confirmed; notice to cancel and cancellation; disputes opened and closed. Declines, withdrawals, expiry, reminders, deemed acceptance and dispute responses don't appear (they stay in the bell) | |
 | 258 | In the list | A step that is the newest message shows its line, without "You:" | |
 | 259 | Unknown steps | "There's an update." with the link only when it leads to a page the app knows | |
+
+## Realtime updates (FE-7.5)
+
+Built as described unless changed here. None of it is approved yet.
+
+| # | Decision | Default | Approved |
+|---|---|---|---|
+| 260 | Live updates | New messages appear in an open conversation within about 3 seconds, and the bell and Messages counts update as things happen. If you have scrolled up in a thread, it stays where you are. A message counts as read only while its tab is in view. New notifications go to the top of the bell panel if it is open | |
+| 261 | Toasts | Only for new notifications of the active business that ask you to act: new match, match waiting on you, new proposal, counteroffer, agreement ready, named as signer, the other business signed, delivery to review, reminder to review, confirm completion, notice to cancel, dispute opened. They read "<title>: <line>", e.g. "New proposal: Northside Studio sent you a proposal to review.", with a light blue bell icon, and go after 4 seconds like other toasts. They don't open anything. Other notifications, messages included, only update the counts | |
+| 262 | When the connection drops | Nothing is shown. Counts refresh every minute and when you come back to the tab (row 225) while it tries again after 1, 2, 5, 10 and 30 seconds, then every minute | |
+| 263 | Background tabs | After 5 minutes hidden, a tab stops listening. When you come back it catches up on what it missed, or reloads the counts and the open conversation if it was away more than 15 minutes | |
+| 264 | Your other businesses | Their notifications update the dot on the bell, without a toast | |
 
 ## Before staging
 

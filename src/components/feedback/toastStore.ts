@@ -3,8 +3,9 @@ import { create } from 'zustand'
 export interface Toast {
   id: number
   message: string
-  /** `error` for a failed action that did not stop the page, such as a save that was undone. */
-  tone?: 'success' | 'error'
+  /** `error` for a failed action that did not stop the page, such as a save that was undone;
+   * `info` for news from someone else, such as a notification that just arrived. */
+  tone?: 'success' | 'error' | 'info'
 }
 
 interface ToastState {
@@ -36,4 +37,9 @@ export function showToast(message: string): number {
 /** Show a short message about an action that failed and was undone. */
 export function showErrorToast(message: string): number {
   return useToastStore.getState().showToast(message, 'error')
+}
+
+/** Show a short piece of news, such as a notification that just arrived. */
+export function showInfoToast(message: string): number {
+  return useToastStore.getState().showToast(message, 'info')
 }

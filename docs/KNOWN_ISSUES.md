@@ -14,3 +14,5 @@ Problems found while building something else and left for later. When one is fix
 | 8 | API, message notifications | Someone who belongs to both businesses is notified of their own message | 2026-12-02 | |
 | 9 | API, exchanges | A pending completion request is not closed when the exchange is cancelled. Noted earlier, not checked again | 2026-12-02 | |
 | 10 | App, phones | The closed sidebar casts a shadow along the left edge of every page | 2026-12-02 | FE-7.7 |
+| 11 | App, notifications page | `/notifications` doesn't update live; only the bell does. Reload to see new ones | 2026-12-03 | |
+| 12 | API, realtime | Each open tab queries the database every 3 seconds (four small queries). Fine for the pilot; check the load before many people use BFB at once | 2026-12-03 | Before launch |

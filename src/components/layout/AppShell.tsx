@@ -31,8 +31,10 @@ import { ProfileStatusBanner } from '../../features/businesses/ProfileStatusBann
 import { useLoadWaitingMatches, useWaitingMatches } from '../../features/matching/waitingMatches'
 import { useLoadUnreadMessages, useUnreadMessages } from '../../features/messages/unreadMessages'
 import { NotificationBell } from '../../features/notifications/NotificationBell'
+import { useNotificationToasts } from '../../features/notifications/liveNotifications'
 import { useLoadUnread } from '../../features/notifications/unreadNotifications'
 import { useLoadWaitingProposals, useWaitingProposals } from '../../features/proposals/waitingProposals'
+import { useRealtime } from '../../features/realtime/realtime'
 import { isPlatformStaff, useSessionStore } from '../../stores/session'
 import { Toaster } from '../feedback'
 import { Logo } from '../ui/Logo'
@@ -52,6 +54,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   useLoadUnreadMessages(activeBusinessId)
   const unreadMessages = useUnreadMessages(activeBusinessId)
   const userId = useSessionStore((state) => state.user?.id ?? null)
+  // One stream for the session; the counts below fall back to polling while it is down.
+  useRealtime(hasBusiness ? userId : null)
+  useNotificationToasts()
   useLoadUnread(hasBusiness ? userId : null)
   const navItems: Array<{ id: string; label: string; icon: typeof LayoutDashboard; count?: string; countLabel?: string; prefix?: string }> = [
     { id: paths.dashboard, label: 'Dashboard', icon: LayoutDashboard },

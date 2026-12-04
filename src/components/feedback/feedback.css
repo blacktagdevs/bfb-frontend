@@ -75,6 +75,7 @@
 .toast span { flex: 1; }
 .toast-icon { color: #5fd4a5; flex-shrink: 0; }
 .toast-error .toast-icon { color: #ff8a8a; }
+.toast-info .toast-icon { color: #8cc6ff; }
 
 .toast-close {
   display: grid;

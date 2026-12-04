@@ -338,6 +338,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stream/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Ticket
+         * @description A ticket that opens the stream once, within 60 seconds. ``EventSource`` cannot send
+         *     an ``Authorization`` header, and the access token must not go in a URL.
+         */
+        post: operations["create_ticket_api_v1_stream_ticket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Stream
+         * @description The signed-in user's notifications and messages as they happen. Pass the last event
+         *     ID seen as ``last_event_id`` (or ``Last-Event-ID``) to catch up after a reconnect.
+         */
+        get: operations["open_stream_api_v1_stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -6506,6 +6548,16 @@ export interface components {
          * @enum {string}
          */
         SignerStatus: "pending" | "signed" | "declined";
+        /** StreamTicketResponse */
+        StreamTicketResponse: {
+            /** Ticket */
+            ticket: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
         /** SubmissionAttachmentResponse */
         SubmissionAttachmentResponse: {
             /**
@@ -7525,6 +7577,77 @@ export interface operations {
             };
             /** @description `not_found`: no such notification, or it is not the caller's */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ticket_api_v1_stream_ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamTicketResponse"];
+                };
+            };
+            /** @description `unauthorized` or `access_token_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_stream_api_v1_stream_get: {
+        parameters: {
+            query: {
+                ticket: string;
+                /** @description The last event ID seen, to catch up after a reconnect */
+                last_event_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent events: `notification.created`, `notifications.unread_count`, `message.created`, `conversation.read`, `resync` and `reconnect` (docs/REALTIME.md) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description `unauthorized`: the ticket is unknown, expired or used */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
