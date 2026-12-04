@@ -244,7 +244,7 @@ describe('dashboard', () => {
   it('shows the user’s own business from the API', async () => {
     open('/dashboard', { business: profileBusiness({ legal_name: 'Northstar LLC', categories: answeredProfile.categories }) })
 
-    expect(await screen.findByRole('heading', { level: 1, name: /Good evening, Alex\./ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /Good (morning|afternoon|evening), Alex\./ })).toBeInTheDocument()
     expect(await screen.findByText(/profile is 22% complete/)).toBeInTheDocument()
     expect(screen.getByText('web & software development')).toBeInTheDocument()
 

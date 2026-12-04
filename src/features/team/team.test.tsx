@@ -37,7 +37,7 @@ const sam = member({ user_id: 'user-3', display_name: 'Sam Lee', role: 'member' 
 const northstar = apiMembership({ business_id: 'business-1', business_name: 'Northstar Digital', role: 'owner' })
 const frameAndField = apiMembership({ business_id: 'business-2', business_name: 'Frame & Field Studio', role: 'member' })
 
-const dashboardHeading = { level: 1, name: /Good evening/ } as const
+const dashboardHeading = { level: 1, name: /Good (morning|afternoon|evening)/ } as const
 const teamHeading = { level: 1, name: 'Your team.' } as const
 
 interface ServerOptions {

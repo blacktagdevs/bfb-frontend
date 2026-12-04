@@ -432,9 +432,21 @@ Use a phone, or a browser 390 px wide. Repeat 23.1, 23.3 and 23.5 at 768 px.
 | 23.4 | As the delivering business, submit a delivery; as the other, ask for changes, then accept a revision | Each form can be filled and sent with one thumb; tapping a field doesn't zoom the page | [ ] |
 | 23.5 | Open Messages, a conversation, then back | The list, then the conversation full width with a back arrow; typing doesn't zoom | [ ] |
 
+## 24. Dashboard
+
+Log in as a demo account (for example maya@bfb-demo.example) after running the API's demo seed script.
+
+| # | Steps | Expected | Pass |
+|---|---|---|---|
+| 24.1 | Open the dashboard | The hero names your business's category and your newest active need; with no active need it asks you to add one, and "Add what you need" opens Offers & needs | [ ] |
+| 24.2 | Read the three stat cards, then click each | The counts match Exchanges, the sidebar's Proposals count and Saved businesses; each card opens that page | [ ] |
+| 24.3 | Save a business in the marketplace, then go back to the dashboard | Saved businesses goes up by one | [ ] |
+| 24.4 | Look at "Recommended for you"; click "View business" | Needs from other businesses, at most one each, none of your own; the button opens their public profile | [ ] |
+| 24.5 | Keep the dashboard open while another business messages you | The message appears at the top of Recent activity without a reload; opening it goes to the conversation and clears its unread dot | [ ] |
+
 ## Known gaps (not failures)
 
-- The landing page, the dashboard's "Recommended for you", activity and its other stats still use demo data until their phases. Exchanges are real, from delivery and review to completion, cancellation and disputes. Notification emails are covered by the next point.
+- The landing page still uses demo content. Exchanges are real, from delivery and review to completion, cancellation and disputes. Notification emails are covered by the next point.
 - Emails are printed, not sent, until an email provider is chosen ([DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md) row 37).
 - Signing uses the development provider (a typed name inside BFB) locally. Staging and production have no signature provider yet, so the second confirmation there says signing isn't switched on ([DESIGN_SIGNOFFS.md](DESIGN_SIGNOFFS.md) row 135).
 - Known issues to fix later are in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).

@@ -27,7 +27,7 @@ import { businessInitials } from './businessDisplay'
 const northstar = apiMembership({ business_id: 'business-1', business_name: 'Northstar Digital', role: 'owner' })
 const frameAndField = apiMembership({ business_id: 'business-2', business_name: 'Frame & Field Studio', role: 'member' })
 
-const dashboardHeading = { level: 1, name: /Good evening/ } as const
+const dashboardHeading = { level: 1, name: /Good (morning|afternoon|evening)/ } as const
 const createHeading = { level: 1, name: 'Create your business' } as const
 const onboardingHeading = { level: 1, name: /Turn what your business does best/ } as const
 

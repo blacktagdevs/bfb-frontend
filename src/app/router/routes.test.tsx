@@ -18,7 +18,7 @@ function renderAt(path: string) {
 const cases: Array<{ path: string; heading: RegExp; shell: boolean }> = [
   { path: '/', heading: /Exchange what your business does best/, shell: false },
   { path: '/create-business', heading: /^Create another business$/, shell: false },
-  { path: '/dashboard', heading: /Good evening, Alex/, shell: true },
+  { path: '/dashboard', heading: /Good (morning|afternoon|evening), Alex/, shell: true },
   { path: '/marketplace', heading: /Find your next growth partner/, shell: true },
   { path: '/business/3', heading: /^Good Ground Creative$/, shell: true },
   { path: '/business/99', heading: /^Peachtree Growth Co\.$/, shell: true },
